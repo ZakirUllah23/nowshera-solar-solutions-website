@@ -2,6 +2,9 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import PublicShell from "@/components/public/PublicShell";
+import OfferCountdown from "@/components/public/OfferCountdown";
+import { createClient } from "@/lib/supabase/server";
+import { formatPrice } from "@/lib/utils";
 import { SITE_IMAGES } from "@/config/siteImages";
 import {
   HeroCarouselWithTypewriter,
@@ -11,8 +14,11 @@ import {
   ShieldCheck,
   Award,
   ArrowRight,
+  ChevronRight,
   Star,
   Wrench,
+  Zap,
+  Tag,
   FileText,
   MapPin,
   Check,
@@ -321,7 +327,47 @@ const CLIENT_FEEDBACK = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const supabase = await createClient();
+  const nowIso = new Date().toISOString();
+
+  const [
+    { data: featuredProducts },
+    { data: featuredPackages },
+    { data: featuredOffers },
+  ] = await Promise.all([
+    supabase
+      .from("products")
+      .select(
+        "id, name, slug, short_description, regular_price, inventory_status, is_featured, categories(name, slug), brands(name), product_images(image_url, is_primary, display_order)"
+      )
+      .eq("publication_status", "published")
+      .eq("is_featured", true)
+      .order("created_at", { ascending: false })
+      .limit(6),
+    supabase
+      .from("packages")
+      .select(
+        "id, name, slug, description, capacity_kw, manual_price_override, installation_cost, additional_costs, featured_image_url, inventory_status, is_featured, package_items(quantity, products(regular_price))"
+      )
+      .eq("publication_status", "published")
+      .eq("is_featured", true)
+      .order("capacity_kw", { ascending: true })
+      .limit(6),
+    supabase
+      .from("offers")
+      .select("id, title, description, discount_type, discount_value, start_time, end_time, banner_image_url, is_enabled, is_featured")
+      .eq("is_enabled", true)
+      .eq("is_featured", true)
+      .lte("start_time", nowIso)
+      .gt("end_time", nowIso)
+      .order("end_time", { ascending: true })
+      .limit(4),
+  ]);
+
+  const productsList = featuredProducts ?? [];
+  const packagesList = featuredPackages ?? [];
+  const offersList = featuredOffers ?? [];
   const whatsappUrl =
     "https://wa.me/923195092003?text=Hello%20Nowshera%20Solar%20Solutions,%20I%20would%20like%20to%20request%20today%27s%20pallet%20rates%20and%20hardware%20quote.";
 
@@ -654,6 +700,274 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* 7B. FEATURED PRODUCTS (Dynamically Controlled from Admin) */}
+      {productsList.length > 0 && (
+        <section className="bg-slate-50 py-12 sm:py-16 border-b border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-4">
+              <div>
+                <span className="text-xs font-mono text-blue-600 font-bold uppercase tracking-wider block">
+                  04 // FEATURED HARDWARE
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
+                  Featured Solar Products
+                </h2>
+              </div>
+              <Link
+                href="/products"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-700 transition shrink-0"
+              >
+                <span>View All Products</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {productsList.map((prod) => {
+                const sortedImages = [...(prod.product_images ?? [])].sort(
+                  (a, b) => (b.is_primary ? 1 : 0) - (a.is_primary ? 1 : 0)
+                );
+                const imageUrl = sortedImages[0]?.image_url || null;
+                const brandName = Array.isArray(prod.brands)
+                  ? prod.brands[0]?.name
+                  : prod.brands?.name;
+                const categoryName = Array.isArray(prod.categories)
+                  ? prod.categories[0]?.name
+                  : prod.categories?.name;
+                const displayPrice = prod.regular_price;
+
+                return (
+                  <div
+                    key={prod.id}
+                    className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm hover:border-blue-300 hover:shadow-md transition flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="relative h-52 w-full bg-slate-100 border-b border-slate-100 flex items-center justify-center overflow-hidden">
+                        {imageUrl ? (
+                          <Image
+                            src={imageUrl}
+                            alt={prod.name}
+                            fill
+                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                            className="object-contain p-4"
+                          />
+                        ) : (
+                          <Zap className="w-10 h-10 text-slate-300" />
+                        )}
+                      </div>
+
+                      <div className="p-5 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+                          <span className="text-blue-700 font-bold uppercase tracking-wider truncate">
+                            {brandName || categoryName || "Solar Hardware"}
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded-full font-bold border ${
+                              prod.inventory_status === "in_stock"
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                : prod.inventory_status === "low_stock"
+                                ? "bg-amber-50 text-amber-700 border-amber-200"
+                                : "bg-rose-50 text-rose-700 border-rose-200"
+                            }`}
+                          >
+                            {prod.inventory_status.replace(/_/g, " ").toUpperCase()}
+                          </span>
+                        </div>
+
+                        <h3 className="text-base font-bold text-slate-900 leading-snug line-clamp-2">
+                          {prod.name}
+                        </h3>
+
+                        {prod.short_description && (
+                          <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                            {prod.short_description}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="px-5 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                      <div>
+                        <span className="text-base font-mono font-extrabold text-slate-900 block">
+                          {formatPrice(displayPrice)}
+                        </span>
+                      </div>
+                      <Link
+                        href={`/products#${prod.slug}`}
+                        className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition"
+                      >
+                        <span>View Details</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 7C. FEATURED SOLAR PACKAGES (Dynamically Controlled from Admin) */}
+      {packagesList.length > 0 && (
+        <section className="bg-white py-12 sm:py-16 border-b border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-4">
+              <div>
+                <span className="text-xs font-mono text-blue-600 font-bold uppercase tracking-wider block">
+                  05 // TURNKEY SYSTEMS
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
+                  Featured Solar Packages
+                </h2>
+              </div>
+              <Link
+                href="/packages"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-700 transition shrink-0"
+              >
+                <span>View All Packages</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {packagesList.map((pkg) => {
+                const bomTotal = (pkg.package_items ?? []).reduce((sum, item) => {
+                  const p = Array.isArray(item.products)
+                    ? item.products[0]
+                    : item.products;
+                  return sum + (p?.regular_price ?? 0) * item.quantity;
+                }, 0);
+                const computedTotal =
+                  pkg.manual_price_override ??
+                  bomTotal +
+                    (pkg.installation_cost ?? 0) +
+                    (pkg.additional_costs ?? 0);
+
+                return (
+                  <div
+                    key={pkg.id}
+                    className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm hover:border-blue-300 hover:shadow-md transition flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="relative h-48 w-full bg-slate-100 border-b border-slate-100 overflow-hidden flex items-center justify-center">
+                        {pkg.featured_image_url ? (
+                          <Image
+                            src={pkg.featured_image_url}
+                            alt={pkg.name}
+                            fill
+                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                            className="object-cover"
+                          />
+                        ) : (
+                          <Zap className="w-10 h-10 text-slate-300" />
+                        )}
+                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-slate-950/85 text-white text-xs font-mono font-bold">
+                          {pkg.capacity_kw}kW System
+                        </span>
+                      </div>
+
+                      <div className="p-5 space-y-2">
+                        <h3 className="text-base font-bold text-slate-900 leading-snug">
+                          {pkg.name}
+                        </h3>
+                        {pkg.description && (
+                          <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                            {pkg.description}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="px-5 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                      <div>
+                        <span className="text-[10px] font-mono uppercase text-slate-400 block">
+                          Turnkey Price
+                        </span>
+                        <span className="text-base font-mono font-extrabold text-slate-900">
+                          {formatPrice(computedTotal)}
+                        </span>
+                      </div>
+                      <Link
+                        href={`/packages#${pkg.slug}`}
+                        className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition"
+                      >
+                        <span>View Package</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 7D. FEATURED PROMOTIONAL OFFERS (Dynamically Controlled from Admin) */}
+      {offersList.length > 0 && (
+        <section className="bg-slate-50 py-12 sm:py-16 border-b border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-4">
+              <div>
+                <span className="text-xs font-mono text-amber-600 font-bold uppercase tracking-wider block">
+                  06 // ACTIVE PROMOTIONS
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
+                  Promotional Offers
+                </h2>
+              </div>
+              <Link
+                href="/offers"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-700 transition shrink-0"
+              >
+                <span>View All Offers</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {offersList.map((offer) => (
+                <div
+                  key={offer.id}
+                  className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-sm hover:border-amber-300 transition flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-xs font-mono font-bold">
+                        <Tag className="w-3.5 h-3.5" />
+                        {offer.discount_type === "percentage"
+                          ? `${offer.discount_value}% OFF`
+                          : `${formatPrice(offer.discount_value)} OFF`}
+                      </span>
+                      <OfferCountdown endTime={offer.end_time} />
+                    </div>
+                    <h3 className="text-lg font-bold text-slate-900">
+                      {offer.title}
+                    </h3>
+                    {offer.description && (
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        {offer.description}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-end">
+                    <Link
+                      href="/offers"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+                    >
+                      <span>Claim Offer</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 8. WHATSAPP CTA BANNER (Mobile-First Layout) */}
       <section className="bg-slate-900 text-white py-10 sm:py-12 px-4 sm:px-6 lg:px-8 border-t border-slate-800">

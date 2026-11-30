@@ -2,9 +2,16 @@ import React from "react";
 import { requireStaffAuth, requireAdminOrOwner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
-import { FolderTree, Plus, Trash2, CheckCircle2, XCircle } from "lucide-react";
+import { redirect } from "next/navigation";
+import { FolderTree, Plus, CheckCircle2, XCircle, AlertCircle } from "lucide-react";
+import DeleteButton from "@/components/admin/DeleteButton";
 
-export default async function AdminCategoriesPage() {
+export default async function AdminCategoriesPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ error?: string; success?: string }>;
+}) {
+  const params = searchParams ? await searchParams : {};
   const profile = await requireStaffAuth();
   const canEdit = profile.role === "owner" || profile.role === "admin";
   const supabase = await createClient();
@@ -62,10 +69,30 @@ export default async function AdminCategoriesPage() {
     await requireAdminOrOwner();
     const supabaseServer = await createClient();
 
-    await supabaseServer.from("categories").delete().eq("id", id);
+    const { data, error } = await supabaseServer
+      .from("categories")
+      .delete()
+      .eq("id", id)
+      .select("id");
+    if (error) {
+      const msg =
+        error.code === "23503"
+          ? "Cannot delete this category because one or more products still reference it."
+          : error.message;
+      redirect(`/admin/categories?error=${encodeURIComponent(msg)}`);
+    }
+    if (!data || data.length === 0) {
+      redirect(
+        `/admin/categories?error=${encodeURIComponent(
+          "Could not delete category: blocked by database RLS policy or item not found."
+        )}`
+      );
+    }
+
     revalidatePath("/admin/categories");
     revalidatePath("/admin");
     revalidatePath("/products");
+    redirect(`/admin/categories?success=${encodeURIComponent("Category deleted successfully.")}`);
   }
 
   return (
@@ -81,6 +108,19 @@ export default async function AdminCategoriesPage() {
           Organize solar panels, inverters, lithium batteries, mounting frames, and accessories.
         </p>
       </div>
+
+      {params.error && (
+        <div className="bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+          <span>{params.error}</span>
+        </div>
+      )}
+      {params.success && (
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+          <span>{params.success}</span>
+        </div>
+      )}
 
       {/* Add Category Form (Owner/Admin only) */}
       {canEdit && (
@@ -203,13 +243,10 @@ export default async function AdminCategoriesPage() {
                         </button>
                       </form>
                       <form action={deleteCategory.bind(null, cat.id)}>
-                        <button
-                          type="submit"
+                        <DeleteButton
                           title="Delete Category"
-                          className="p-1.5 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 shadow-2xs cursor-pointer transition"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                          confirmMessage={`Delete category "${cat.name}"? This cannot be undone.`}
+                        />
                       </form>
                     </div>
                   </td>

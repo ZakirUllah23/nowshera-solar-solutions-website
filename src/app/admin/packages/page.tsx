@@ -1,4 +1,5 @@
 import { requireStaffAuth, requireAdminOrOwner } from "@/lib/auth";
+import HomepageToggleButton from "@/components/admin/HomepageToggleButton";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -314,6 +315,41 @@ export default async function AdminPackagesPage(props: PageProps) {
     );
   }
 
+  // 6. Toggle Homepage Visibility
+  async function togglePackageHomepage(id: string, currentFeatured: boolean) {
+    "use server";
+    await requireAdminOrOwner();
+    const supabaseServer = await createClient();
+
+    const nextFeatured = !currentFeatured;
+    const { data, error } = await supabaseServer
+      .from("packages")
+      .update({ is_featured: nextFeatured })
+      .eq("id", id)
+      .select("id");
+
+    if (error) {
+      redirect(`/admin/packages?error=${encodeURIComponent(error.message)}`);
+    }
+    if (!data || data.length === 0) {
+      redirect(
+        `/admin/packages?error=${encodeURIComponent(
+          "Could not update homepage visibility: blocked by RLS or package not found."
+        )}`
+      );
+    }
+
+    revalidatePath("/admin/packages");
+    revalidatePath("/");
+    redirect(
+      `/admin/packages?success=${encodeURIComponent(
+        nextFeatured
+          ? "Package is now shown on the homepage."
+          : "Package hidden from the homepage."
+      )}`
+    );
+  }
+
   return (
     <div className="max-w-7xl mx-auto space-y-8 text-slate-900">
       {/* Header */}
@@ -623,18 +659,23 @@ export default async function AdminPackagesPage(props: PageProps) {
                       </div>
                     </div>
 
-                    {/* Delete Package Button */}
+                    {/* Homepage Visibility & Delete Package */}
                     {canEdit && (
-                      <form action={deletePackage.bind(null, pkg.id)}>
-                        <button
-                          type="submit"
-                          title="Delete Package"
-                          className="p-2 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50 transition text-xs flex items-center gap-1.5 shadow-xs"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                          <span>Delete Package</span>
-                        </button>
-                      </form>
+                      <div className="flex items-center gap-2">
+                        <form action={togglePackageHomepage.bind(null, pkg.id, pkg.is_featured)}>
+                          <HomepageToggleButton isFeatured={pkg.is_featured} />
+                        </form>
+                        <form action={deletePackage.bind(null, pkg.id)}>
+                          <button
+                            type="submit"
+                            title="Delete Package"
+                            className="p-2 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50 transition text-xs flex items-center gap-1.5 shadow-xs"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                            <span>Delete Package</span>
+                          </button>
+                        </form>
+                      </div>
                     )}
                   </div>
 

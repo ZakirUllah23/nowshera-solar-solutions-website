@@ -77,23 +77,36 @@ export default function ContactPage() {
                 <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0 text-blue-600 shadow-2xs">
                   <MapPin className="w-6 h-6" />
                 </div>
-                <div className="space-y-1 min-w-0">
+                <div className="space-y-2 min-w-0 flex-1">
                   <span className="text-[11px] font-mono font-bold text-blue-700 uppercase tracking-widest block">
-                    Headquarters &amp; Showroom
+                    Our Location
                   </span>
                   <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
                     <a
-                      href="https://www.google.com/search?kgmid=%2Fg%2F11z8r752bn&hl=en-PK&q=Nowshera%20Solar%20solution&shem=epsd1%2Cltae%2Crimspwouoe&shndl=30&source=sh%2Fx%2Floc%2Fosrp%2Fm1%2F4&kgs=5ae9bfab95735fc4"
+                      href="https://maps.app.goo.gl/1CHeqzeQoTATeWPS7"
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label="Open 2X4C+46 Nowshera, Pakistan in Google Maps"
                       className="hover:text-blue-600 transition underline-offset-2 hover:underline"
                     >
-                      Main GT Road, Near Nowshera Cantt
+                      2X4C+46 Nowshera, Pakistan
                     </a>
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    Nowshera, Khyber Pakhtunkhwa, Pakistan (Direct GT Road corridor access with commercial truck loading bay).
+                    Headquarters, wholesale showroom, and commercial truck loading bay in Nowshera, Khyber Pakhtunkhwa.
                   </p>
+                  <div className="pt-1">
+                    <a
+                      href="https://maps.app.goo.gl/1CHeqzeQoTATeWPS7"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Get directions to Nowshera Solar Solutions on Google Maps"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition shadow-2xs"
+                    >
+                      <MapPin className="w-3.5 h-3.5 shrink-0" />
+                      <span>Get Directions</span>
+                    </a>
+                  </div>
                 </div>
               </div>
 
@@ -186,12 +199,13 @@ export default function ContactPage() {
               <div className="px-4 py-3 bg-white border-b border-slate-200 flex items-center justify-between text-xs font-mono">
                 <div className="flex items-center gap-2 text-slate-800 font-bold truncate">
                   <MapPin className="w-4 h-4 text-blue-600 shrink-0" />
-                  <span className="truncate">Nowshera Solar Solutions — GT Road Showroom</span>
+                  <span className="truncate">Nowshera Solar Solutions — 2X4C+46 Nowshera, Pakistan</span>
                 </div>
                 <a
-                  href="https://www.google.com/search?kgmid=%2Fg%2F11z8r752bn&hl=en-PK&q=Nowshera%20Solar%20solution&shem=epsd1%2Cltae%2Crimspwouoe&shndl=30&source=sh%2Fx%2Floc%2Fosrp%2Fm1%2F4&kgs=5ae9bfab95735fc4"
+                  href="https://maps.app.goo.gl/1CHeqzeQoTATeWPS7"
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="View Nowshera Solar Solutions location on Google Maps"
                   className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 shrink-0 transition"
                 >
                   View on Google Maps →
@@ -199,8 +213,8 @@ export default function ContactPage() {
               </div>
               <div className="flex-1 w-full relative min-h-[320px]">
                 <iframe
-                  title="Nowshera Solar Solutions GT Road Location"
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d105885.17865768565!2d71.91689264157074!3d34.01538355609351!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x38df2c6c06df2ab5%3A0x6b306a4b1fa0cfae!2sNowshera%2C%20Khyber%20Pakhtunkhwa%2C%20Pakistan!5e0!3m2!1sen!2s!4v1700000000000!5m2!1sen!2s"
+                  title="Nowshera Solar Solutions — 2X4C+46 Nowshera, Pakistan"
+                  src="https://www.google.com/maps?q=34.0052703,71.9705971&z=17&output=embed"
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}

@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import { requireStaffAuth, requireAdminOrOwner } from "@/lib/auth";
+import HomepageToggleButton from "@/components/admin/HomepageToggleButton";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -412,6 +413,42 @@ export default async function AdminOffersPage(props: PageProps) {
     revalidatePath("/admin");
   }
 
+  // 8. Toggle Offer Homepage Visibility
+  async function toggleOfferHomepage(id: string, currentFeatured: boolean) {
+    "use server";
+    await requireAdminOrOwner();
+    const supabaseServer = await createClient();
+
+    const nextFeatured = !currentFeatured;
+    const { data, error } = await supabaseServer
+      .from("offers")
+      .update({ is_featured: nextFeatured })
+      .eq("id", id)
+      .select("id");
+
+    if (error) {
+      redirect(`/admin/offers?error=${encodeURIComponent(error.message)}`);
+    }
+    if (!data || data.length === 0) {
+      redirect(
+        `/admin/offers?error=${encodeURIComponent(
+          "Could not update homepage visibility: blocked by RLS or offer not found."
+        )}`
+      );
+    }
+
+    revalidatePath("/admin/offers");
+    revalidatePath("/offers");
+    revalidatePath("/");
+    redirect(
+      `/admin/offers?success=${encodeURIComponent(
+        nextFeatured
+          ? "Offer is now shown on the homepage."
+          : "Offer hidden from the homepage."
+      )}`
+    );
+  }
+
   return (
     <div className="max-w-7xl mx-auto space-y-8 text-slate-900">
       {/* Header */}
@@ -666,6 +703,15 @@ export default async function AdminOffersPage(props: PageProps) {
                                 >
                                   {offer.is_enabled ? "Enabled" : "Disabled"}
                                 </button>
+                              </form>
+                              <form
+                                action={toggleOfferHomepage.bind(
+                                  null,
+                                  offer.id,
+                                  offer.is_featured
+                                )}
+                              >
+                                <HomepageToggleButton isFeatured={offer.is_featured} />
                               </form>
                               <form action={deleteOffer.bind(null, offer.id)}>
                                 <button

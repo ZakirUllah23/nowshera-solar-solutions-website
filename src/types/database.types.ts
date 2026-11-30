@@ -349,6 +349,7 @@ export interface Database {
           start_time: string;
           end_time: string;
           is_enabled: boolean;
+          is_featured: boolean;
           banner_image_url: string | null;
           created_by: string | null;
           created_at: string;
@@ -363,6 +364,7 @@ export interface Database {
           start_time: string;
           end_time: string;
           is_enabled?: boolean;
+          is_featured?: boolean;
           banner_image_url?: string | null;
           created_by?: string | null;
           created_at?: string;
@@ -377,6 +379,7 @@ export interface Database {
           start_time?: string;
           end_time?: string;
           is_enabled?: boolean;
+          is_featured?: boolean;
           banner_image_url?: string | null;
           created_by?: string | null;
           created_at?: string;

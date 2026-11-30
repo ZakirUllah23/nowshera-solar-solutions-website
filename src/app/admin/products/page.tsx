@@ -1,17 +1,21 @@
 import { requireStaffAuth, requireAdminOrOwner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { formatPrice } from "@/lib/utils";
 import type { StockStatus, PublicationStatus } from "@/types/database.types";
 import {
   Package,
   Plus,
-  Trash2,
   Image as ImageIcon,
   Save,
   Tag,
   Layers,
+  AlertCircle,
+  CheckCircle2,
 } from "lucide-react";
+import DeleteProductButton from "@/components/admin/DeleteProductButton";
+import HomepageToggleButton from "@/components/admin/HomepageToggleButton";
 
 interface ProductSpecs {
   variants?: string[];
@@ -19,30 +23,81 @@ interface ProductSpecs {
   [key: string]: unknown;
 }
 
-export default async function AdminProductsPage() {
+export default async function AdminProductsPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ error?: string; success?: string }>;
+}) {
+  const params = searchParams ? await searchParams : {};
   const profile = await requireStaffAuth();
   const canEdit = profile.role === "owner" || profile.role === "admin";
   const supabase = await createClient();
 
-  const [{ data: products }, { data: categories }, { data: brands }] =
-    await Promise.all([
-      supabase
-        .from("products")
-        .select(
-          "*, categories(name), brands(name), product_images(id, image_url, is_primary)"
-        )
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("categories")
-        .select("id, name")
-        .eq("is_active", true)
-        .order("display_order"),
-      supabase
-        .from("brands")
-        .select("id, name")
-        .eq("is_active", true)
-        .order("name"),
-    ]);
+  const [
+    { data: products },
+    { data: categories },
+    { data: brands },
+    { data: packageItems },
+    { data: offerProducts },
+    { data: priceHistoryRows },
+  ] = await Promise.all([
+    supabase
+      .from("products")
+      .select(
+        "*, categories(name), brands(name), product_images(id, image_url, is_primary)"
+      )
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("categories")
+      .select("id, name")
+      .eq("is_active", true)
+      .order("display_order"),
+    supabase
+      .from("brands")
+      .select("id, name")
+      .eq("is_active", true)
+      .order("name"),
+    supabase.from("package_items").select("product_id, packages(id, name)"),
+    supabase
+      .from("offer_products")
+      .select("product_id, offers(id, is_enabled, ends_at)"),
+    supabase.from("price_history").select("product_id"),
+  ]);
+
+  const nowIso = new Date().toISOString();
+  const packagesByProduct = new Map<string, { id: string; name: string }[]>();
+  for (const row of packageItems ?? []) {
+    const pkg = Array.isArray(row.packages) ? row.packages[0] : row.packages;
+    if (row.product_id && pkg) {
+      const list = packagesByProduct.get(row.product_id) ?? [];
+      if (!list.some((p) => p.id === pkg.id)) {
+        list.push({ id: pkg.id, name: pkg.name });
+      }
+      packagesByProduct.set(row.product_id, list);
+    }
+  }
+
+  const offersByProduct = new Map<string, { active: number; expired: number }>();
+  for (const row of offerProducts ?? []) {
+    const offer = Array.isArray(row.offers) ? row.offers[0] : row.offers;
+    if (row.product_id && offer) {
+      const counts = offersByProduct.get(row.product_id) ?? { active: 0, expired: 0 };
+      const isExpired = Boolean(offer.ends_at && offer.ends_at < nowIso) || !offer.is_enabled;
+      if (isExpired) counts.expired += 1;
+      else counts.active += 1;
+      offersByProduct.set(row.product_id, counts);
+    }
+  }
+
+  const priceHistoryCountByProduct = new Map<string, number>();
+  for (const row of priceHistoryRows ?? []) {
+    if (row.product_id) {
+      priceHistoryCountByProduct.set(
+        row.product_id,
+        (priceHistoryCountByProduct.get(row.product_id) ?? 0) + 1
+      );
+    }
+  }
 
   // 1. Create Product with Full Card Metadata & Image Upload
   async function createProduct(formData: FormData) {
@@ -236,15 +291,93 @@ export default async function AdminProductsPage() {
     revalidatePath("/products");
   }
 
-  // 4. Delete Product
-  async function deleteProduct(id: string) {
+  // 4. Delete Product (preserves price_history via ON DELETE SET NULL)
+  async function deleteProduct(formData: FormData) {
     "use server";
     await requireAdminOrOwner();
     const supabaseServer = await createClient();
-    await supabaseServer.from("products").delete().eq("id", id);
+    const id = String(formData.get("id") || "");
+    const removeFromPackages = formData.get("removeFromPackages") === "true";
+
+    if (!id) {
+      redirect(`/admin/products?error=${encodeURIComponent("Missing product ID.")}`);
+    }
+
+    if (removeFromPackages) {
+      const { error: pkgErr } = await supabaseServer
+        .from("package_items")
+        .delete()
+        .eq("product_id", id);
+      if (pkgErr) {
+        redirect(
+          `/admin/products?error=${encodeURIComponent(
+            `Failed to remove product from packages: ${pkgErr.message}`
+          )}`
+        );
+      }
+    }
+
+    const { data, error } = await supabaseServer
+      .from("products")
+      .delete()
+      .eq("id", id)
+      .select("id");
+    if (error) {
+      const msg =
+        error.code === "23503"
+          ? "Cannot delete this product because it is still included in one or more packages. Confirm package removal in the delete dialog or remove it from those packages first."
+          : error.message;
+      redirect(`/admin/products?error=${encodeURIComponent(msg)}`);
+    }
+    if (!data || data.length === 0) {
+      redirect(
+        `/admin/products?error=${encodeURIComponent(
+          "Could not delete product: blocked by database RLS policy or item not found."
+        )}`
+      );
+    }
+
     revalidatePath("/admin/products");
+    revalidatePath("/admin/packages");
+    revalidatePath("/admin/price-history");
     revalidatePath("/admin");
     revalidatePath("/products");
+    redirect(`/admin/products?success=${encodeURIComponent("Product deleted successfully. Price history records were preserved.")}`);
+  }
+
+  // 5. Toggle Homepage Visibility
+  async function toggleProductHomepage(id: string, currentFeatured: boolean) {
+    "use server";
+    await requireAdminOrOwner();
+    const supabaseServer = await createClient();
+
+    const nextFeatured = !currentFeatured;
+    const { data, error } = await supabaseServer
+      .from("products")
+      .update({ is_featured: nextFeatured })
+      .eq("id", id)
+      .select("id");
+
+    if (error) {
+      redirect(`/admin/products?error=${encodeURIComponent(error.message)}`);
+    }
+    if (!data || data.length === 0) {
+      redirect(
+        `/admin/products?error=${encodeURIComponent(
+          "Could not update homepage visibility: blocked by RLS or product not found."
+        )}`
+      );
+    }
+
+    revalidatePath("/admin/products");
+    revalidatePath("/");
+    redirect(
+      `/admin/products?success=${encodeURIComponent(
+        nextFeatured
+          ? "Product is now shown on the homepage."
+          : "Product hidden from the homepage."
+      )}`
+    );
   }
 
   return (
@@ -261,6 +394,19 @@ export default async function AdminProductsPage() {
           <code className="text-blue-600 font-mono font-bold">/products</code> page.
         </p>
       </div>
+
+      {params.error && (
+        <div className="bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+          <span>{params.error}</span>
+        </div>
+      )}
+      {params.success && (
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+          <span>{params.success}</span>
+        </div>
+      )}
 
       {/* Add Product Form */}
       {canEdit && (
@@ -658,15 +804,19 @@ export default async function AdminProductsPage() {
                       </button>
                     </form>
 
-                    <form action={deleteProduct.bind(null, prod.id)}>
-                      <button
-                        type="submit"
-                        title="Delete Product"
-                        className="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 shadow-2xs cursor-pointer transition"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                    <form action={toggleProductHomepage.bind(null, prod.id, prod.is_featured)}>
+                      <HomepageToggleButton isFeatured={prod.is_featured} />
                     </form>
+
+                    <DeleteProductButton
+                      productId={prod.id}
+                      productName={prod.name}
+                      priceHistoryCount={priceHistoryCountByProduct.get(prod.id) ?? 0}
+                      packages={packagesByProduct.get(prod.id) ?? []}
+                      activeOffersCount={offersByProduct.get(prod.id)?.active ?? 0}
+                      expiredOffersCount={offersByProduct.get(prod.id)?.expired ?? 0}
+                      deleteAction={deleteProduct}
+                    />
                   </div>
                 )}
               </div>

@@ -246,11 +246,11 @@ export default function PublicShell({ children }: PublicShellProps) {
                 </a>
 
                 <a
-                  href="https://www.google.com/search?kgmid=%2Fg%2F11z8r752bn&hl=en-PK&q=Nowshera%20Solar%20solution&shem=epsd1%2Cltae%2Crimspwouoe&shndl=30&source=sh%2Fx%2Floc%2Fosrp%2Fm1%2F4&kgs=5ae9bfab95735fc4"
+                  href="https://maps.app.goo.gl/1CHeqzeQoTATeWPS7"
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="View Nowshera Solar Solution on Google"
-                  title="Google Business Listing"
+                  aria-label="View Nowshera Solar Solutions on Google Maps"
+                  title="Google Maps Location"
                   className="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700/80 text-slate-400 hover:text-white hover:bg-blue-600 hover:border-blue-500 flex items-center justify-center transition-all hover:scale-105 active:scale-95"
                 >
                   <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -334,12 +334,13 @@ export default function PublicShell({ children }: PublicShellProps) {
                 <div className="flex items-start gap-2">
                   <MapPin className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
                   <a
-                    href="https://www.google.com/search?kgmid=%2Fg%2F11z8r752bn&hl=en-PK&q=Nowshera%20Solar%20solution&shem=epsd1%2Cltae%2Crimspwouoe&shndl=30&source=sh%2Fx%2Floc%2Fosrp%2Fm1%2F4&kgs=5ae9bfab95735fc4"
+                    href="https://maps.app.goo.gl/1CHeqzeQoTATeWPS7"
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label="Open 2X4C+46 Nowshera, Pakistan in Google Maps"
                     className="hover:text-blue-400 transition"
                   >
-                    Main GT Road, Near Nowshera Cantt, Khyber Pakhtunkhwa.
+                    2X4C+46 Nowshera, Pakistan
                   </a>
                 </div>
                 <div className="flex items-center gap-2">
