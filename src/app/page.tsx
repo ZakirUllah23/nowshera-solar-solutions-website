@@ -27,6 +27,8 @@ import {
   Check,
 } from "lucide-react";
 
+export const instant = false;
+
 /* -------------------------------------------------------------------------
    14 AUTHENTIC COLORED SOLAR BRANDS (Arranged into 2 Infinite Scroll Rows)
 ------------------------------------------------------------------------- */
@@ -769,7 +771,7 @@ export default async function HomePage() {
                             className={`px-2 py-0.5 rounded-full font-bold border ${
                               prod.inventory_status === "in_stock"
                                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                : prod.inventory_status === "low_stock"
+                                : prod.inventory_status === "available_on_order"
                                 ? "bg-amber-50 text-amber-700 border-amber-200"
                                 : "bg-rose-50 text-rose-700 border-rose-200"
                             }`}
