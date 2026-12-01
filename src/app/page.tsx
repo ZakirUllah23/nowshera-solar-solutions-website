@@ -2,6 +2,9 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import PublicShell from "@/components/public/PublicShell";
+import ProductCard from "@/components/public/ProductCard";
+import PackageCard from "@/components/public/PackageCard";
+import OfferCard from "@/components/public/OfferCard";
 import OfferCountdown from "@/components/public/OfferCountdown";
 import { createClient } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/utils";
@@ -339,7 +342,7 @@ export default async function HomePage() {
     supabase
       .from("products")
       .select(
-        "id, name, slug, short_description, regular_price, inventory_status, is_featured, categories(name, slug), brands(name), product_images(image_url, is_primary, display_order)"
+        "id, name, slug, sku, short_description, description, specifications, regular_price, inventory_status, is_featured, categories(name, slug), brands(name), product_images(image_url, is_primary, display_order)"
       )
       .eq("publication_status", "published")
       .eq("is_featured", true)
@@ -348,7 +351,7 @@ export default async function HomePage() {
     supabase
       .from("packages")
       .select(
-        "id, name, slug, description, capacity_kw, manual_price_override, installation_cost, additional_costs, featured_image_url, inventory_status, is_featured, package_items(quantity, products(regular_price))"
+        "id, name, slug, description, capacity_kw, manual_price_override, installation_cost, additional_costs, featured_image_url, inventory_status, is_featured, package_items(id, quantity, products(name, regular_price))"
       )
       .eq("publication_status", "published")
       .eq("is_featured", true)

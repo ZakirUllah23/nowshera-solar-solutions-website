@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import PublicShell from "@/components/public/PublicShell";
+import ProductCard from "@/components/public/ProductCard";
 import { createClient } from "@/lib/supabase/server";
 import { SITE_IMAGES } from "@/config/siteImages";
 import {
@@ -324,172 +325,15 @@ export default async function ProductsPage() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                  {categoryProducts.map((prod) => {
-                    const primaryImage =
-                      prod.product_images?.find((img) => img.is_primary) ||
-                      prod.product_images?.[0];
-                    const imageUrl =
-                      primaryImage?.image_url ||
-                      getCategoryFallbackImage(category.slug, category.name);
-
-                    const specs = (prod.specifications as ProductSpecs) || {};
-                    const variants = specs.variants || [];
-                    const tag = (specs.tag as string) || null;
-                    const stockBadge = getInventoryBadge(prod.inventory_status);
-
-                    // Clean, simplified card title (2-4 words max)
-                    const shortTitle = simplifyProductName(prod.name, category.name);
-
-                    // Check live offer discount
-                    const activeOffer = productOfferMap.get(prod.id);
-                    const regularPrice = Number(prod.regular_price || 0);
-                    let discountedPrice = regularPrice;
-                    if (activeOffer) {
-                      if (activeOffer.discount_type === "percentage") {
-                        discountedPrice = Math.round(
-                          regularPrice * (1 - activeOffer.discount_value / 100)
-                        );
-                      } else if (activeOffer.discount_type === "fixed_amount") {
-                        discountedPrice = Math.max(
-                          0,
-                          regularPrice - activeOffer.discount_value
-                        );
-                      } else if (activeOffer.discount_type === "special_price") {
-                        discountedPrice = activeOffer.discount_value;
-                      }
-                    }
-                    const hasDiscount =
-                      Boolean(activeOffer) && discountedPrice < regularPrice;
-
-                    // WhatsApp link with live product metadata
-                    const priceLabel = hasDiscount
-                      ? `PKR ${discountedPrice.toLocaleString()} (Promotional Offer: ${activeOffer?.title})`
-                      : `PKR ${regularPrice.toLocaleString()}`;
-                    const waMessage = `Hello Nowshera Solar Solutions, I would like to inquire about ${shortTitle} (${prod.name}, SKU: ${prod.sku}) listed at ${priceLabel}. Please confirm wholesale availability and today's dispatch rates.`;
-                    const waUrl = `https://wa.me/923195092003?text=${encodeURIComponent(
-                      waMessage
-                    )}`;
-
-                    return (
-                      <div
-                        key={prod.id}
-                        className="bg-white border border-slate-200 rounded-lg overflow-hidden flex flex-col justify-between hover:border-blue-400 hover:shadow-md transition-all duration-200 group"
-                      >
-                        <div>
-                          {/* Image Banner */}
-                          <div className="relative h-48 w-full bg-slate-100 overflow-hidden">
-                            <Image
-                              src={imageUrl}
-                              alt={prod.name}
-                              fill
-                              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 400px"
-                              className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                            />
-
-                            {/* Top Left: Custom Tag Badge */}
-                            {tag && (
-                              <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-slate-900/85 backdrop-blur-md text-[11px] font-bold text-white border border-slate-700">
-                                {tag}
-                              </span>
-                            )}
-
-                            {/* Top Right: Stock Status */}
-                            <span
-                              className={`absolute top-3 right-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold border backdrop-blur-md ${stockBadge.className}`}
-                            >
-                              {stockBadge.label}
-                            </span>
-
-                            {/* Bottom Left: SKU Tag */}
-                            <span className="absolute bottom-3 left-3 text-[11px] font-mono font-bold text-slate-700 bg-white/95 px-2 py-0.5 rounded border border-slate-200 shadow-xs">
-                              {prod.sku}
-                            </span>
-                          </div>
-
-                          {/* Card Content Body */}
-                          <div className="p-5 space-y-3">
-                            <div>
-                              <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
-                                {shortTitle}
-                              </h3>
-                              {prod.short_description && (
-                                <p className="text-xs text-slate-500 mt-0.5 font-medium">
-                                  {prod.short_description}
-                                </p>
-                              )}
-                            </div>
-
-                            {/* Wattage / Capacity / Spec Variants Pills */}
-                            {variants.length > 0 && (
-                              <div className="space-y-1.5 pt-1">
-                                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 flex items-center gap-1">
-                                  <Layers className="w-3 h-3 text-blue-600" />
-                                  Available Models:
-                                </span>
-                                <div className="flex flex-wrap gap-1.5">
-                                  {variants.map((v) => (
-                                    <span
-                                      key={v}
-                                      className="font-mono text-xs px-2.5 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-blue-700 font-bold"
-                                    >
-                                      {v}
-                                    </span>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-
-                            {/* Context Description (Short 1-paragraph overview) */}
-                            {prod.description && (
-                              <p className="text-xs text-slate-600 leading-relaxed pt-1 line-clamp-3">
-                                {prod.description}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Card Action Footer: Wholesale Price on Left, Normal Action Button with Text on Right */}
-                        <div className="p-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-3 bg-slate-50/60">
-                          <div className="space-y-0.5 min-w-0">
-                            <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-slate-500 block">
-                              Wholesale Rate:
-                            </span>
-                            {hasDiscount ? (
-                              <div>
-                                <div className="flex items-center gap-1.5">
-                                  <span className="line-through text-slate-400 font-mono text-[11px]">
-                                    PKR {regularPrice.toLocaleString()}
-                                  </span>
-                                  <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 truncate">
-                                    {activeOffer?.title}
-                                  </span>
-                                </div>
-                                <div className="text-base sm:text-lg font-black font-mono text-blue-600">
-                                  PKR {discountedPrice.toLocaleString()}
-                                </div>
-                              </div>
-                            ) : (
-                              <div className="text-base sm:text-lg font-black font-mono text-slate-900">
-                                PKR {regularPrice.toLocaleString()}
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Normal Action Button with Text */}
-                          <a
-                            href={waUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`Inquire about ${shortTitle}`}
-                            className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition-all shadow-xs hover:shadow-sm active:scale-95 shrink-0"
-                          >
-                            <span>Inquire Now</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </a>
-                        </div>
-                      </div>
-                    );
-                  })}
+                  {categoryProducts.map((prod) => (
+                    <ProductCard
+                      key={prod.id}
+                      product={prod}
+                      categoryName={category.name}
+                      categorySlug={category.slug}
+                      activeOffer={productOfferMap.get(prod.id)}
+                    />
+                  ))}
                 </div>
               )}
             </div>

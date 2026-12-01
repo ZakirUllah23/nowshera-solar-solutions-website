@@ -129,6 +129,7 @@ export default async function AdminOffersPage(props: PageProps) {
     const discount_value = Number(formData.get("discount_value") || 0);
     const start_time_raw = String(formData.get("start_time") || "");
     const end_time_raw = String(formData.get("end_time") || "");
+    const is_featured = formData.get("is_featured") === "on";
 
     if (!title || !discount_value || !start_time_raw || !end_time_raw) {
       redirect(
@@ -179,6 +180,7 @@ export default async function AdminOffersPage(props: PageProps) {
       end_time,
       banner_image_url,
       is_enabled: true,
+      is_featured,
       created_by: authProfile.id,
     });
 
@@ -190,6 +192,7 @@ export default async function AdminOffersPage(props: PageProps) {
 
     revalidatePath("/admin/offers");
     revalidatePath("/offers");
+    revalidatePath("/");
     revalidatePath("/admin");
     redirect("/admin/offers");
   }
@@ -210,6 +213,7 @@ export default async function AdminOffersPage(props: PageProps) {
     const discount_value = Number(formData.get("discount_value") || 0);
     const start_time_raw = String(formData.get("start_time") || "");
     const end_time_raw = String(formData.get("end_time") || "");
+    const is_featured = formData.get("is_featured") === "on";
 
     if (!offer_id || !title || !discount_value || !start_time_raw || !end_time_raw) {
       redirect(
@@ -239,6 +243,7 @@ export default async function AdminOffersPage(props: PageProps) {
         discount_value,
         start_time,
         end_time,
+        is_featured,
       })
       .eq("id", offer_id);
 
@@ -591,6 +596,21 @@ export default async function AdminOffersPage(props: PageProps) {
               <p className="text-[11px] text-slate-500 mt-1">
                 Enter each bullet point on a separate line. These will render directly as green checkmark items on the promotional offer card.
               </p>
+            </div>
+
+            <div className="md:col-span-2 flex items-center gap-2 pt-1">
+              <input
+                type="checkbox"
+                id="create_offer_is_featured"
+                name="is_featured"
+                className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+              />
+              <label
+                htmlFor="create_offer_is_featured"
+                className="text-xs font-semibold text-slate-800 cursor-pointer"
+              >
+                Show on Homepage (Feature this offer in the homepage Promotional Offers section)
+              </label>
             </div>
           </div>
 
@@ -1179,6 +1199,22 @@ export default async function AdminOffersPage(props: PageProps) {
                           <p className="text-[10px] text-slate-500 mt-1">
                             Add, edit, or remove lines above. Each line appears as a green checkmark bullet on the promotional offer card.
                           </p>
+                        </div>
+
+                        <div className="sm:col-span-2 md:col-span-4 flex items-center gap-2 pt-1">
+                          <input
+                            type="checkbox"
+                            id={`edit_offer_is_featured_${offer.id}`}
+                            name="is_featured"
+                            defaultChecked={offer.is_featured}
+                            className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                          />
+                          <label
+                            htmlFor={`edit_offer_is_featured_${offer.id}`}
+                            className="text-xs font-semibold text-slate-800 cursor-pointer"
+                          >
+                            Show on Homepage
+                          </label>
                         </div>
                       </div>
 
