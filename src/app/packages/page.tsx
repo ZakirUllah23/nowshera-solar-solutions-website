@@ -4,17 +4,11 @@ import PublicShell from "@/components/public/PublicShell";
 import PackageCard from "@/components/public/PackageCard";
 import SolarLoadCalculator from "@/components/public/SolarLoadCalculator";
 import { createClient } from "@/lib/supabase/server";
-import { formatPrice } from "@/lib/utils";
 import { SITE_IMAGES } from "@/config/siteImages";
 import {
   CheckCircle2,
   Package as PackageIcon,
   ArrowRight,
-  Cpu,
-  Sun,
-  BatteryCharging,
-  Wrench,
-  Sparkles,
   Zap,
 } from "lucide-react";
 
@@ -96,142 +90,6 @@ const VERTICAL_COMPARISON_CARDS = [
     ],
   },
 ];
-
-// Simplify package title to maximum 4-5 words
-function simplifyPackageTitle(name: string, capacityKw: number): string {
-  const lower = name.toLowerCase();
-  if (capacityKw <= 3.5 || lower.includes("3.2") || lower.includes("starter")) {
-    return "3.2kW Residential Off-Grid System";
-  }
-  if ((capacityKw > 3.5 && capacityKw <= 7) || lower.includes("6kw")) {
-    return "6kW Complete Residential Solar System";
-  }
-  if ((capacityKw > 7 && capacityKw <= 12) || lower.includes("10kw")) {
-    return "10kW Commercial Hybrid System";
-  }
-  if (capacityKw > 12 || lower.includes("15kw")) {
-    return "15kW Industrial Hybrid System";
-  }
-  const words = name.split(/\s+/);
-  return words.slice(0, 5).join(" ");
-}
-
-// Tick bullet points for appliance loads
-function getApplianceLoadBullets(capacityKw: number): string[] {
-  if (capacityKw <= 3.5) {
-    return [
-      "Runs 1× 1.5-Ton Inverter AC",
-      "1× Refrigerator, Ceiling Fans & LEDs",
-      "0.5 HP – 1.0 HP Water Pump & Wi-Fi",
-    ];
-  }
-  if (capacityKw <= 7) {
-    return [
-      "Runs 2× 1.5-Ton Inverter ACs",
-      "1× Refrigerator + 1× Deep Freezer",
-      "1.0 HP Water Pump & Full Home Lighting",
-    ];
-  }
-  if (capacityKw <= 12) {
-    return [
-      "Runs 3× to 4× 1.5-Ton Inverter ACs",
-      "Dual Refrigerators, Kitchen & Washing",
-      "2.0 HP Submersible Water Pump",
-    ];
-  }
-  return [
-    "Runs 5× to 6× Inverter ACs + Machinery",
-    "3.0 HP – 5.0 HP Tubewell Motor",
-    "Commercial Facility & Lighting Backup",
-  ];
-}
-
-// Clean and streamline hardware item names
-function simplifyBOMName(name: string = ""): string {
-  const lower = name.toLowerCase();
-  if (lower.includes("longi")) return "LONGi 580W Panels";
-  if (lower.includes("canadian")) return "Canadian Solar 585W Panels";
-  if (lower.includes("jinko")) return "Jinko 585W Panels";
-  if (lower.includes("ja solar") || lower.includes("ja ")) return "JA Solar 585W Panels";
-  if (lower.includes("panel") || lower.includes("pv") || lower.includes("module")) {
-    return "Tier-1 Mono PERC Panels";
-  }
-  if (lower.includes("inverex") && lower.includes("veyron")) return "Inverex Veyron Inverter";
-  if (lower.includes("itel")) return "Itel Hybrid Inverter";
-  if (lower.includes("knox")) return "Knox Hybrid Inverter";
-  if (lower.includes("crown")) return "Crown Hybrid Inverter";
-  if (lower.includes("inverter")) return "Hybrid Solar Inverter";
-  if (lower.includes("dyness")) return "Dyness LiFePO4 Battery";
-  if (lower.includes("pylontech")) return "Pylontech Lithium Battery";
-  if (lower.includes("narada")) return "Narada LiFePO4 Battery";
-  if (lower.includes("battery") || lower.includes("lithium")) return "LiFePO4 Lithium Battery";
-  if (lower.includes("tubular")) return "Deep Cycle Tubular Battery";
-  if (lower.includes("structure") || lower.includes("mount") || lower.includes("rail")) {
-    return "Mounting Structure";
-  }
-  if (lower.includes("cable") || lower.includes("wire")) return "Pure Copper DC Cable";
-  if (lower.includes("breaker") || lower.includes("spd") || lower.includes("box")) {
-    return "Distribution DB Box";
-  }
-  return name.split(/\s+/).slice(0, 4).join(" ");
-}
-
-// Unique distinct hardware category icons
-function getComponentIconInfo(name: string = ""): {
-  Icon: typeof Sun;
-  colorClass: string;
-} {
-  const lower = name.toLowerCase();
-  if (
-    lower.includes("panel") ||
-    lower.includes("pv") ||
-    lower.includes("module") ||
-    lower.includes("longi") ||
-    lower.includes("canadian") ||
-    lower.includes("jinko") ||
-    lower.includes("ja solar")
-  ) {
-    return {
-      Icon: Sun,
-      colorClass: "text-amber-500 bg-amber-50 border-amber-200",
-    };
-  }
-  if (
-    lower.includes("inverter") ||
-    lower.includes("veyron") ||
-    lower.includes("nitrox") ||
-    lower.includes("aerox") ||
-    lower.includes("knox") ||
-    lower.includes("crown") ||
-    lower.includes("itel") ||
-    lower.includes("growatt") ||
-    lower.includes("huawei")
-  ) {
-    return {
-      Icon: Cpu,
-      colorClass: "text-blue-600 bg-blue-50 border-blue-200",
-    };
-  }
-  if (
-    lower.includes("battery") ||
-    lower.includes("storage") ||
-    lower.includes("dyness") ||
-    lower.includes("pylontech") ||
-    lower.includes("narada") ||
-    lower.includes("lifepo4") ||
-    lower.includes("lithium") ||
-    lower.includes("tubular")
-  ) {
-    return {
-      Icon: BatteryCharging,
-      colorClass: "text-emerald-600 bg-emerald-50 border-emerald-200",
-    };
-  }
-  return {
-    Icon: Wrench,
-    colorClass: "text-slate-600 bg-slate-100 border-slate-200",
-  };
-}
 
 export default async function PublicPackagesPage() {
   const supabase = await createClient();
