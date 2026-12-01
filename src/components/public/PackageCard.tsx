@@ -2,7 +2,6 @@ import React from "react";
 import Image from "next/image";
 import {
   ArrowRight,
-  CheckCircle2,
   Package as PackageIcon,
   Sparkles,
   Sun,
@@ -23,7 +22,7 @@ export interface PackageCardItem {
 export interface PackageCardData {
   package_id: string;
   name: string;
-  description: string | null;
+  description?: string | null;
   capacity_kw: number;
   featured_image_url: string | null;
   inventory_status: string;
@@ -48,39 +47,6 @@ function formatPrice(val: number) {
 function simplifyPackageTitle(name: string, capacityKw: number): string {
   if (name && name.trim().length > 0) return name.trim();
   return `${capacityKw}kW Hybrid Solar System`;
-}
-
-function getApplianceLoadBullets(capacityKw: number): string[] {
-  if (capacityKw <= 3.5) {
-    return [
-      "Runs 1x 1.5 Ton Inverter AC",
-      "6x Ceiling Fans & 12x LED Lights",
-      "1x Refrigerator & Wi-Fi Router",
-      "Ideal for 5-Marla Homes",
-    ];
-  }
-  if (capacityKw <= 6.5) {
-    return [
-      "Runs 2x 1.5 Ton Inverter ACs",
-      "8x Ceiling Fans & 20x LED Lights",
-      "1x Refrigerator, Water Pump & TV",
-      "Net-Metering Ready (PESCO Approved)",
-    ];
-  }
-  if (capacityKw <= 11) {
-    return [
-      "Runs 3–4x 1.5 Ton Inverter ACs",
-      "Full Home / Office Backup",
-      "Heavy Appliances & Water Motor",
-      "3-Phase Net-Metering Included",
-    ];
-  }
-  return [
-    "Runs 5+ Inverter ACs / Commercial Load",
-    "Industrial / Farmhouse / Plaza Backup",
-    "High-Efficiency 3-Phase Hybrid/On-Grid",
-    "Turnkey PESCO Net-Metering",
-  ];
 }
 
 function simplifyBOMName(name: string): string {
@@ -147,17 +113,6 @@ export default function PackageCard({ pkg, promo, items = [] }: PackageCardProps
     ? pkg.name.trim()
     : simplifyPackageTitle(pkg.name, pkg.capacity_kw);
 
-  const customBullets = pkg.description
-    ? pkg.description
-        .split("\n")
-        .map((line) => line.trim())
-        .filter((line) => line.length > 0)
-    : [];
-  const applianceBullets =
-    customBullets.length > 0
-      ? customBullets
-      : getApplianceLoadBullets(pkg.capacity_kw);
-
   const waMessage = `Hello Nowshera Solar Solutions, I am interested in booking the ${displayTitle} (${pkg.capacity_kw}kW System) listed at PKR ${effectivePrice.toLocaleString()}. Please provide turnkey installation schedule and site survey details.`;
   const waUrl = `https://wa.me/923195092003?text=${encodeURIComponent(waMessage)}`;
 
@@ -178,7 +133,7 @@ export default function PackageCard({ pkg, promo, items = [] }: PackageCardProps
         )}
 
         {/* Header Badge & Title Row */}
-        <div className="p-5 sm:p-6 pb-3 space-y-3">
+        <div className="px-5 pt-5 pb-4 sm:px-6 sm:pt-5 sm:pb-4 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="font-mono text-xs font-black px-2.5 py-1 bg-blue-600 text-white rounded-md shadow-xs">
@@ -205,20 +160,10 @@ export default function PackageCard({ pkg, promo, items = [] }: PackageCardProps
           <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight leading-snug">
             {displayTitle}
           </h3>
-
-          {/* Tick Bullet Points for Appliance Loads (Admin Editable from Description) */}
-          <ul className="space-y-1.5 pt-1 text-xs text-slate-700">
-            {applianceBullets.map((bullet, bIdx) => (
-              <li key={bIdx} className="flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                <span className="font-medium">{bullet}</span>
-              </li>
-            ))}
-          </ul>
         </div>
 
         {/* Price & Cost Breakdown (Separate rows for Hardware and Installation) */}
-        <div className="p-5 sm:p-6 py-4 bg-slate-50/80 border-y border-slate-200 space-y-2.5 font-mono">
+        <div className="px-5 py-4 sm:px-6 bg-slate-50/80 border-y border-slate-200 space-y-2.5 font-mono">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-[11px] uppercase font-bold tracking-wider text-slate-500">
               Total System Price:
