@@ -2,7 +2,7 @@ import React from "react";
 import Image from "next/image";
 import PublicShell from "@/components/public/PublicShell";
 import ProductCard from "@/components/public/ProductCard";
-import { createClient } from "@/lib/supabase/server";
+import { getProductsPageData } from "@/lib/public-data";
 import { SITE_IMAGES } from "@/config/siteImages";
 import {
   MessageCircle,
@@ -145,39 +145,8 @@ function simplifyProductName(fullName: string, categoryName: string = ""): strin
 }
 
 export default async function ProductsPage() {
-  const supabase = await createClient();
-  const now = new Date().toISOString();
-
-  // 1. Fetch live active categories, published products, and active offers
-  const [
-    { data: categoriesData },
-    { data: productsData },
-    { data: activeOffersData },
-    { data: offerProductsData },
-  ] = await Promise.all([
-    supabase
-      .from("categories")
-      .select("*")
-      .eq("is_active", true)
-      .order("display_order", { ascending: true }),
-    supabase
-      .from("products")
-      .select("*, product_images(id, image_url, is_primary)")
-      .eq("publication_status", "published")
-      .order("created_at", { ascending: true }),
-    supabase
-      .from("offers")
-      .select("*")
-      .eq("is_enabled", true)
-      .lte("start_time", now)
-      .gte("end_time", now),
-    supabase.from("offer_products").select("offer_id, product_id"),
-  ]);
-
-  const categories = categoriesData ?? [];
-  const products = productsData ?? [];
-  const activeOffers = activeOffersData ?? [];
-  const offerProducts = offerProductsData ?? [];
+  const { categories, products, activeOffers, offerProducts } =
+    await getProductsPageData();
 
   // Map active promotional offers by product_id
   const offerMap = new Map(activeOffers.map((o) => [o.id, o]));

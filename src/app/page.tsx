@@ -4,7 +4,7 @@ import Image from "next/image";
 import PublicShell from "@/components/public/PublicShell";
 import PackageCard from "@/components/public/PackageCard";
 import OfferCountdown from "@/components/public/OfferCountdown";
-import { createClient } from "@/lib/supabase/server";
+import { getHomePageData } from "@/lib/public-data";
 import { formatPrice } from "@/lib/utils";
 import { SITE_IMAGES } from "@/config/siteImages";
 import {
@@ -331,60 +331,14 @@ const CLIENT_FEEDBACK = [
 ];
 
 export default async function HomePage() {
-  const supabase = await createClient();
-  const nowIso = new Date().toISOString();
+  const {
+    productsList,
+    packagesList,
+    offersList,
+    packagePromoEntries,
+  } = await getHomePageData();
 
-  const [
-    { data: featuredProducts },
-    { data: featuredPackages },
-    { data: featuredOffers },
-  ] = await Promise.all([
-    supabase
-      .from("products")
-      .select(
-        "id, name, slug, sku, short_description, description, specifications, regular_price, inventory_status, is_featured, categories(name, slug), brands(name), product_images(image_url, is_primary, display_order)"
-      )
-      .eq("publication_status", "published")
-      .eq("is_featured", true)
-      .order("created_at", { ascending: false })
-      .limit(6),
-    supabase
-      .from("packages")
-      .select(
-        "id, name, slug, description, capacity_kw, manual_price_override, installation_cost, additional_costs, featured_image_url, inventory_status, is_featured, package_items(id, quantity, products(name, regular_price))"
-      )
-      .eq("publication_status", "published")
-      .eq("is_featured", true)
-      .order("capacity_kw", { ascending: true })
-      .limit(6),
-    supabase
-      .from("offers")
-      .select("id, title, description, discount_type, discount_value, start_time, end_time, banner_image_url, is_enabled, is_featured")
-      .eq("is_enabled", true)
-      .eq("is_featured", true)
-      .lte("start_time", nowIso)
-      .gt("end_time", nowIso)
-      .order("end_time", { ascending: true })
-      .limit(4),
-  ]);
-
-  const productsList = featuredProducts ?? [];
-  const packagesList = featuredPackages ?? [];
-  const offersList = featuredOffers ?? [];
-
-  const packagePromoResults = await Promise.all(
-    packagesList.map((pkg) =>
-      supabase.rpc("get_effective_package_price", {
-        p_package_id: pkg.id,
-      })
-    )
-  );
-  const packagePromoMap = new Map(
-    packagesList.map((pkg, idx) => [
-      pkg.id,
-      packagePromoResults[idx].data?.[0] ?? null,
-    ])
-  );
+  const packagePromoMap = new Map(packagePromoEntries);
   const whatsappUrl =
     "https://wa.me/923195092003?text=Hello%20Nowshera%20Solar%20Solutions,%20I%20would%20like%20to%20request%20today%27s%20pallet%20rates%20and%20hardware%20quote.";
 

@@ -31,6 +31,7 @@
 
 
 import { createServerClient } from "@supabase/ssr";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import type { Database } from "@/types/database.types";
 
@@ -60,4 +61,18 @@ export async function createClient() {
       },
     },
   });
+}
+
+/**
+ * Cookie-free public Supabase client for cached/static public pages.
+ * Uses only the public anon/publishable key; RLS enforces public visibility.
+ */
+export function createPublicClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  const key = (
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  )!;
+
+  return createSupabaseClient<Database>(url, key);
 }

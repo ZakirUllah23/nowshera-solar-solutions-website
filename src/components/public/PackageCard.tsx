@@ -128,6 +128,7 @@ export default function PackageCard({ pkg, promo, items = [] }: PackageCardProps
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 400px"
               className="object-cover object-center"
+              unoptimized
             />
           </div>
         )}

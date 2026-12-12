@@ -23,7 +23,7 @@ export const SITE_IMAGES = {
     contact: "/images/heroes/contact-hero.jpg",
   },
   divisions: {
-    panels: "/images/divisions/panels.jpeg",
+    panels: "/images/divisions/Panels.jpeg",
     inverters: "/images/divisions/inverters.jpeg",
     batteries: "/images/divisions/batteries.jpeg",
   },

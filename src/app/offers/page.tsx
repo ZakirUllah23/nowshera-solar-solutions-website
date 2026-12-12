@@ -2,7 +2,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import PublicShell from "@/components/public/PublicShell";
-import { createClient } from "@/lib/supabase/server";
+import { getOffersPageData } from "@/lib/public-data";
 import { formatPrice } from "@/lib/utils";
 import OfferCountdown from "@/components/public/OfferCountdown";
 import type { DiscountType } from "@/types/database.types";
@@ -110,57 +110,26 @@ function getHardwareBreakdownBullets(
 }
 
 export default async function PublicOffersPage() {
-  const supabase = await createClient();
-  const now = new Date().toISOString();
-
-  // 1. Fetch active offers: is_enabled = true, start_time <= now(), end_time > now()
-  const { data: offersData } = await supabase
-    .from("offers")
-    .select("*")
-    .eq("is_enabled", true)
-    .lte("start_time", now)
-    .gt("end_time", now)
-    .order("end_time", { ascending: true });
-
-  const activeOffers = offersData ?? [];
-
-  // 2. Fetch junction records and catalog items in parallel flat queries
-  const [
-    { data: offerProductsData },
-    { data: offerPackagesData },
-    { data: productsData },
-    { data: productImagesData },
-    { data: packagePricingData },
-    { data: packageItemsData },
-  ] = await Promise.all([
-    supabase.from("offer_products").select("offer_id, product_id"),
-    supabase.from("offer_packages").select("offer_id, package_id"),
-    supabase
-      .from("products")
-      .select("id, name, sku, regular_price, publication_status")
-      .eq("publication_status", "published"),
-    supabase
-      .from("product_images")
-      .select("product_id, image_url, is_primary, display_order")
-      .order("is_primary", { ascending: false })
-      .order("display_order", { ascending: true }),
-    supabase
-      .from("package_pricing_view")
-      .select("*")
-      .eq("publication_status", "published"),
-    supabase.from("package_items").select("*"),
-  ]);
+  const {
+    activeOffers,
+    offerProducts: offerProductsData,
+    offerPackages: offerPackagesData,
+    products: productsData,
+    productImages: productImagesData,
+    packagePricing: packagePricingData,
+    packageItems: packageItemsData,
+  } = await getOffersPageData();
 
   // Build lookups
-  const productMap = new Map((productsData ?? []).map((p) => [p.id, p]));
+  const productMap = new Map(productsData.map((p) => [p.id, p]));
   const packageMap = new Map(
-    (packagePricingData ?? []).map((pkg) => [pkg.package_id, pkg])
+    packagePricingData.map((pkg) => [pkg.package_id, pkg])
   );
-  const packageItems = packageItemsData ?? [];
+  const packageItems = packageItemsData;
 
   // Group images by product_id (first one is primary)
   const productImageMap = new Map<string, string>();
-  for (const img of productImagesData ?? []) {
+  for (const img of productImagesData) {
     if (!productImageMap.has(img.product_id)) {
       productImageMap.set(img.product_id, img.image_url);
     }

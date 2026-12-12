@@ -3,7 +3,7 @@ import Image from "next/image";
 import PublicShell from "@/components/public/PublicShell";
 import PackageCard from "@/components/public/PackageCard";
 import SolarLoadCalculator from "@/components/public/SolarLoadCalculator";
-import { createClient } from "@/lib/supabase/server";
+import { getPackagesPageData } from "@/lib/public-data";
 import { SITE_IMAGES } from "@/config/siteImages";
 import {
   CheckCircle2,
@@ -92,41 +92,15 @@ const VERTICAL_COMPARISON_CARDS = [
 ];
 
 export default async function PublicPackagesPage() {
-  const supabase = await createClient();
+  const {
+    packages,
+    packageItems: packageItemsData,
+    products: productsData,
+    promoEntries,
+  } = await getPackagesPageData();
 
-  // 1. Fetch live published packages from package_pricing_view
-  const { data: packagesData } = await supabase
-    .from("package_pricing_view")
-    .select("*")
-    .eq("publication_status", "published")
-    .order("capacity_kw", { ascending: true });
-
-  const packages = packagesData ?? [];
-
-  // 2. Fetch package items and products
-  const [{ data: packageItemsData }, { data: productsData }] =
-    await Promise.all([
-      supabase.from("package_items").select("*"),
-      supabase.from("products").select("id, name, sku, regular_price"),
-    ]);
-
-  const productMap = new Map((productsData ?? []).map((p) => [p.id, p]));
-
-  // 3. For each package, call get_effective_package_price for active promotions
-  const promoResults = await Promise.all(
-    packages.map((pkg) =>
-      supabase.rpc("get_effective_package_price", {
-        p_package_id: pkg.package_id,
-      })
-    )
-  );
-
-  const promoMap = new Map(
-    packages.map((pkg, idx) => [
-      pkg.package_id,
-      promoResults[idx].data?.[0] ?? null,
-    ])
-  );
+  const productMap = new Map(productsData.map((p) => [p.id, p]));
+  const promoMap = new Map(promoEntries);
 
   return (
     <PublicShell>

@@ -1,6 +1,6 @@
 import { requireStaffAuth, requireAdminOrOwner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { formatPrice } from "@/lib/utils";
 import type { StockStatus, PublicationStatus } from "@/types/database.types";
@@ -189,6 +189,7 @@ export default async function AdminProductsPage({
       }
     }
 
+    updateTag("public-products");
     revalidatePath("/admin/products");
     revalidatePath("/admin");
     revalidatePath("/products");
@@ -239,6 +240,7 @@ export default async function AdminProductsPage({
       })
       .eq("id", id);
 
+    updateTag("public-products");
     revalidatePath("/admin/products");
     revalidatePath("/admin");
     revalidatePath("/admin/price-history");
@@ -287,6 +289,7 @@ export default async function AdminProductsPage({
       });
     }
 
+    updateTag("public-products");
     revalidatePath("/admin/products");
     revalidatePath("/products");
   }
@@ -337,6 +340,7 @@ export default async function AdminProductsPage({
       );
     }
 
+    updateTag("public-products");
     revalidatePath("/admin/products");
     revalidatePath("/admin/packages");
     revalidatePath("/admin/price-history");
@@ -369,6 +373,7 @@ export default async function AdminProductsPage({
       );
     }
 
+    updateTag("public-products");
     revalidatePath("/admin/products");
     revalidatePath("/");
     redirect(
