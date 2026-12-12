@@ -234,6 +234,34 @@ export default async function AdminOffersPage(props: PageProps) {
       );
     }
 
+    // Optional banner: uploading a new file replaces the current offer image
+    let newBannerUrl: string | null = null;
+    const bannerFile = formData.get("banner") as File | null;
+    if (bannerFile && bannerFile.size > 0) {
+      const ext = bannerFile.name.split(".").pop()?.toLowerCase() || "webp";
+      const filePath = `offers/${crypto.randomUUID()}.${ext}`;
+
+      const { error: uploadErr } = await supabaseServer.storage
+        .from("category-banners")
+        .upload(filePath, bannerFile, {
+          contentType: bannerFile.type,
+          upsert: false,
+        });
+
+      if (uploadErr) {
+        redirect(
+          `/admin/offers?error=${encodeURIComponent(
+            `Image upload failed: ${uploadErr.message}`
+          )}`
+        );
+      }
+
+      const { data: pubUrl } = supabaseServer.storage
+        .from("category-banners")
+        .getPublicUrl(filePath);
+      newBannerUrl = pubUrl.publicUrl;
+    }
+
     const { error: updateErr } = await supabaseServer
       .from("offers")
       .update({
@@ -244,6 +272,7 @@ export default async function AdminOffersPage(props: PageProps) {
         start_time,
         end_time,
         is_featured,
+        ...(newBannerUrl ? { banner_image_url: newBannerUrl } : {}),
       })
       .eq("id", offer_id);
 
@@ -1199,6 +1228,18 @@ export default async function AdminOffersPage(props: PageProps) {
                           <p className="text-[10px] text-slate-500 mt-1">
                             Add, edit, or remove lines above. Each line appears as a green checkmark bullet on the promotional offer card.
                           </p>
+                        </div>
+
+                        <div className="sm:col-span-2 md:col-span-4">
+                          <label className="block text-[11px] text-slate-700 mb-1 font-semibold">
+                            Offer Banner Image (leave empty to keep current image)
+                          </label>
+                          <input
+                            type="file"
+                            name="banner"
+                            accept="image/jpeg,image/png,image/webp,image/avif"
+                            className="text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-blue-50 file:text-blue-700 file:text-xs hover:file:bg-blue-100"
+                          />
                         </div>
 
                         <div className="sm:col-span-2 md:col-span-4 flex items-center gap-2 pt-1">

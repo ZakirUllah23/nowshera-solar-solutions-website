@@ -50,6 +50,46 @@ export default async function AdminBrandsPage({
     revalidatePath("/products");
   }
 
+  async function updateBrand(formData: FormData) {
+    "use server";
+    await requireAdminOrOwner();
+    const supabaseServer = await createClient();
+
+    const id = String(formData.get("brand_id") || "");
+    const name = String(formData.get("name") || "").trim();
+    const slug = String(formData.get("slug") || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    const tier_rating = String(formData.get("tier_rating") || "").trim() || null;
+    const description = String(formData.get("description") || "").trim() || null;
+
+    if (!id || !name || !slug) {
+      redirect(
+        `/admin/brands?error=${encodeURIComponent("Brand name and slug are required.")}`
+      );
+    }
+
+    const { error } = await supabaseServer
+      .from("brands")
+      .update({ name, slug, tier_rating, description })
+      .eq("id", id);
+
+    if (error) {
+      const msg =
+        error.code === "23505"
+          ? "Another brand already uses this slug."
+          : error.message;
+      redirect(`/admin/brands?error=${encodeURIComponent(msg)}`);
+    }
+
+    revalidatePath("/admin/brands");
+    revalidatePath("/admin");
+    revalidatePath("/products");
+    redirect(`/admin/brands?success=${encodeURIComponent(`Brand "${name}" updated.`)}`);
+  }
+
   async function toggleBrandStatus(id: string, currentStatus: boolean) {
     "use server";
     await requireAdminOrOwner();
@@ -95,6 +135,9 @@ export default async function AdminBrandsPage({
     redirect(`/admin/brands?success=${encodeURIComponent("Brand deleted successfully.")}`);
   }
 
+  const inputClass =
+    "w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 focus:outline-none focus:border-blue-600";
+
   return (
     <div className="max-w-6xl mx-auto space-y-8 text-slate-900">
       <div>
@@ -125,136 +168,125 @@ export default async function AdminBrandsPage({
       {canEdit && (
         <form
           action={createBrand}
-          className="bg-white border border-slate-200 rounded-xl p-6 space-y-4 shadow-sm"
+          className="bg-white border border-slate-200 rounded-lg p-5 space-y-4"
         >
           <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
             <Plus className="w-4 h-4 text-blue-600" />
             Add Manufacturer Brand
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Brand Name *
-              </label>
-              <input
-                name="name"
-                required
-                placeholder="e.g. Canadian Solar"
-                className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white transition"
-              />
+              <label className="block text-xs font-medium text-slate-700 mb-1">Brand Name *</label>
+              <input name="name" required placeholder="e.g. Canadian Solar" className={inputClass} />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                URL Slug *
-              </label>
-              <input
-                name="slug"
-                required
-                placeholder="e.g. canadian-solar"
-                className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 font-mono focus:outline-none focus:border-blue-600 focus:bg-white transition"
-              />
+              <label className="block text-xs font-medium text-slate-700 mb-1">URL Slug *</label>
+              <input name="slug" required placeholder="e.g. canadian-solar" className={`${inputClass} font-mono`} />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Tier Rating
-              </label>
-              <input
-                name="tier_rating"
-                defaultValue="Tier 1"
-                className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white transition"
-              />
+              <label className="block text-xs font-medium text-slate-700 mb-1">Tier Rating</label>
+              <input name="tier_rating" defaultValue="Tier 1" className={inputClass} />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Description
-              </label>
-              <input
-                name="description"
-                placeholder="Manufacturer overview..."
-                className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white transition"
-              />
+              <label className="block text-xs font-medium text-slate-700 mb-1">Description</label>
+              <input name="description" placeholder="Manufacturer overview..." className={inputClass} />
             </div>
           </div>
           <button
             type="submit"
-            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm rounded-lg transition shadow-xs cursor-pointer active:scale-95"
+            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-md transition"
           >
             Add Brand
           </button>
         </form>
       )}
 
-      {/* Brands Table */}
-      <div className="w-full overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-        <table className="w-full text-left border-collapse text-sm min-w-[650px]">
-          <thead>
-            <tr className="border-b border-slate-200 text-slate-600 text-xs uppercase font-mono tracking-wider bg-slate-50">
-              <th className="py-3.5 px-4 whitespace-nowrap font-semibold">Brand</th>
-              <th className="py-3.5 px-4 whitespace-nowrap font-semibold">Slug</th>
-              <th className="py-3.5 px-4 whitespace-nowrap font-semibold">Tier</th>
-              <th className="py-3.5 px-4 whitespace-nowrap font-semibold">Description</th>
-              <th className="py-3.5 px-4 whitespace-nowrap font-semibold">Status</th>
-              {canEdit && <th className="py-3.5 px-4 whitespace-nowrap text-right font-semibold">Actions</th>}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {brands?.map((b) => (
-              <tr key={b.id} className="hover:bg-slate-50/80 transition">
-                <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
-                  {b.name}
-                </td>
-                <td className="py-3.5 px-4 font-mono text-xs text-blue-600 font-semibold whitespace-nowrap">
-                  {b.slug}
-                </td>
-                <td className="py-3.5 px-4 whitespace-nowrap">
+      <div className="space-y-3">
+        {brands?.map((b) => (
+          <div
+            key={b.id}
+            className="bg-white border border-slate-200 rounded-lg p-4 flex flex-col gap-3"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-bold text-slate-900">{b.name}</span>
                   <span className="px-2 py-0.5 text-xs font-mono font-semibold rounded bg-blue-50 text-blue-700 border border-blue-200">
                     {b.tier_rating || "Standard"}
                   </span>
-                </td>
-                <td className="py-3.5 px-4 text-slate-600 text-xs max-w-xs truncate">
-                  {b.description || "—"}
-                </td>
-                <td className="py-3.5 px-4 whitespace-nowrap">
                   {b.is_active ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                       <CheckCircle2 className="w-3.5 h-3.5" /> Active
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200">
                       <XCircle className="w-3.5 h-3.5" /> Hidden
                     </span>
                   )}
-                </td>
-                {canEdit && (
-                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                    <div className="flex items-center justify-end gap-2">
-                      <form
-                        action={toggleBrandStatus.bind(
-                          null,
-                          b.id,
-                          b.is_active
-                        )}
-                      >
-                        <button
-                          type="submit"
-                          className="px-3 py-1 rounded-md bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 border border-slate-200 shadow-2xs cursor-pointer transition"
-                        >
-                          {b.is_active ? "Disable" : "Enable"}
-                        </button>
-                      </form>
-                      <form action={deleteBrand.bind(null, b.id)}>
-                        <DeleteButton
-                          title="Delete Brand"
-                          confirmMessage={`Delete brand "${b.name}"? This cannot be undone.`}
-                        />
-                      </form>
-                    </div>
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                </div>
+                <div className="font-mono text-xs text-blue-600 font-semibold break-all">{b.slug}</div>
+                <p className="text-xs text-slate-600">{b.description || "No description"}</p>
+              </div>
+
+              {canEdit && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <form action={toggleBrandStatus.bind(null, b.id, b.is_active)}>
+                    <button
+                      type="submit"
+                      className="px-3 py-1.5 rounded-md bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 border border-slate-200 transition"
+                    >
+                      {b.is_active ? "Disable" : "Enable"}
+                    </button>
+                  </form>
+                  <form action={deleteBrand.bind(null, b.id)}>
+                    <DeleteButton
+                      title="Delete Brand"
+                      confirmMessage={`Delete brand "${b.name}"? This cannot be undone.`}
+                    />
+                  </form>
+                </div>
+              )}
+            </div>
+
+            {canEdit && (
+              <details className="border-t border-slate-200 pt-3">
+                <summary className="cursor-pointer text-xs font-semibold text-blue-700 select-none">
+                  Edit brand
+                </summary>
+                <form action={updateBrand} className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input type="hidden" name="brand_id" value={b.id} />
+                  <div>
+                    <label className="block text-[11px] text-slate-600 mb-1 font-medium">Brand Name</label>
+                    <input name="name" defaultValue={b.name} required className={inputClass} />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-slate-600 mb-1 font-medium">URL Slug</label>
+                    <input name="slug" defaultValue={b.slug} required className={`${inputClass} font-mono`} />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-slate-600 mb-1 font-medium">Tier Rating</label>
+                    <input name="tier_rating" defaultValue={b.tier_rating ?? ""} className={inputClass} />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-slate-600 mb-1 font-medium">Description</label>
+                    <input name="description" defaultValue={b.description ?? ""} className={inputClass} />
+                  </div>
+                  <div className="sm:col-span-2 flex justify-end">
+                    <button
+                      type="submit"
+                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-md transition"
+                    >
+                      Save Changes
+                    </button>
+                  </div>
+                </form>
+              </details>
+            )}
+          </div>
+        ))}
+        {(!brands || brands.length === 0) && (
+          <p className="text-sm text-slate-500 text-center py-8">No brands yet.</p>
+        )}
       </div>
     </div>
   );

@@ -184,6 +184,34 @@ export default async function AdminPackagesPage(props: PageProps) {
 
     const is_featured = formData.get("is_featured") === "on";
 
+    // Optional image: uploading a new file replaces the current package photo
+    let newFeaturedImageUrl: string | null = null;
+    const imageFile = formData.get("image") as File | null;
+    if (imageFile && imageFile.size > 0) {
+      const ext = imageFile.name.split(".").pop()?.toLowerCase() || "webp";
+      const filePath = `packages/${crypto.randomUUID()}.${ext}`;
+
+      const { error: uploadErr } = await supabaseServer.storage
+        .from("package-images")
+        .upload(filePath, imageFile, {
+          contentType: imageFile.type,
+          upsert: false,
+        });
+
+      if (uploadErr) {
+        redirect(
+          `/admin/packages?error=${encodeURIComponent(
+            `Image upload failed: ${uploadErr.message}`
+          )}`
+        );
+      }
+
+      const { data: pubUrl } = supabaseServer.storage
+        .from("package-images")
+        .getPublicUrl(filePath);
+      newFeaturedImageUrl = pubUrl.publicUrl;
+    }
+
     if (!id || !name || capacity_kw <= 0) {
       redirect(
         `/admin/packages?error=${encodeURIComponent(
@@ -204,6 +232,7 @@ export default async function AdminPackagesPage(props: PageProps) {
         inventory_status,
         publication_status,
         is_featured,
+        ...(newFeaturedImageUrl ? { featured_image_url: newFeaturedImageUrl } : {}),
         updated_by: authProfile.id,
       })
       .eq("id", id);
@@ -1050,6 +1079,18 @@ export default async function AdminPackagesPage(props: PageProps) {
                             Add, edit, or remove lines above. Each line is displayed with a green checkmark on the public package card. Leave empty to use kW defaults.
                           </p>
                         </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] text-slate-700 mb-1 font-semibold">
+                          Package Photo (leave empty to keep current image)
+                        </label>
+                        <input
+                          type="file"
+                          name="image"
+                          accept="image/jpeg,image/png,image/webp,image/avif"
+                          className="text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-blue-50 file:text-blue-700 file:text-xs hover:file:bg-blue-100"
+                        />
                       </div>
 
                       <div className="flex items-center justify-between pt-2">

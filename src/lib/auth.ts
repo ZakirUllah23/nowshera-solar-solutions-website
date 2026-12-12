@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { UserRole } from "@/types/database.types";
@@ -14,7 +15,7 @@ export interface AuthenticatedProfile {
 /**
  * Ensures the caller is authenticated and has an active profile ('owner', 'admin', or 'staff').
  */
-export async function requireStaffAuth(): Promise<AuthenticatedProfile> {
+export const requireStaffAuth = cache(async (): Promise<AuthenticatedProfile> => {
   const supabase = await createClient();
 
   const {
@@ -43,7 +44,7 @@ export async function requireStaffAuth(): Promise<AuthenticatedProfile> {
     phone: profile.phone,
     is_active: profile.is_active,
   };
-}
+});
 
 /**
  * Ensures the caller is an active 'owner' or 'admin' (blocks regular 'staff').
