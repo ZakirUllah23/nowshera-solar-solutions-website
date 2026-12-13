@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { requireStaffAuth, requireAdminOrOwner } from "@/lib/auth";
 import HomepageToggleButton from "@/components/admin/HomepageToggleButton";
 import { createClient } from "@/lib/supabase/server";
@@ -40,45 +41,68 @@ export default async function AdminOffersPage(props: PageProps) {
   const errorMessage =
     typeof searchParams?.error === "string" ? searchParams.error : null;
 
+  const PAGE_SIZE = 25;
+  const rawPage = Number(
+    typeof searchParams?.page === "string" ? searchParams.page : "1"
+  );
+  const currentPage =
+    Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  const from = (currentPage - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+
   const supabase = await createClient();
 
-  // Fetch offers, flat junction tables, and catalog items to avoid nested join metadata issues
+  // Fetch paginated offers and published catalog items in parallel
   const [
-    { data: offersData },
-    { data: offerProductsData },
-    { data: offerPackagesData },
+    { data: offersData, count: totalCount },
     { data: productsData },
     { data: packagesData },
   ] = await Promise.all([
     supabase
       .from("offers")
-      .select("*")
-      .order("created_at", { ascending: false }),
-    supabase.from("offer_products").select("offer_id, product_id"),
-    supabase.from("offer_packages").select("offer_id, package_id"),
+      .select("*", { count: "exact" })
+      .order("created_at", { ascending: false })
+      .range(from, to),
     supabase
       .from("products")
       .select("id, name, sku, regular_price, publication_status")
+      .eq("publication_status", "published")
       .order("name", { ascending: true }),
     supabase
       .from("packages")
       .select("id, name, slug, capacity_kw, publication_status")
+      .eq("publication_status", "published")
       .order("name", { ascending: true }),
   ]);
 
   const offers = offersData ?? [];
+  const offerIds = offers.map((o) => o.id);
+
+  const [{ data: offerProductsData }, { data: offerPackagesData }] =
+    offerIds.length > 0
+      ? await Promise.all([
+          supabase
+            .from("offer_products")
+            .select("offer_id, product_id")
+            .in("offer_id", offerIds),
+          supabase
+            .from("offer_packages")
+            .select("offer_id, package_id")
+            .in("offer_id", offerIds),
+        ])
+      : [{ data: [] }, { data: [] }];
+
+  const totalOffers = totalCount ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalOffers / PAGE_SIZE));
+
   const products = productsData ?? [];
   const packagesList = packagesData ?? [];
 
   const productMap = new Map(products.map((p) => [p.id, p]));
   const packageMap = new Map(packagesList.map((pkg) => [pkg.id, pkg]));
 
-  const publishedProducts = products.filter(
-    (p) => p.publication_status === "published"
-  );
-  const publishedPackages = packagesList.filter(
-    (pkg) => pkg.publication_status === "published"
-  );
+  const publishedProducts = products;
+  const publishedPackages = packagesList;
 
   // Helper function to calculate automatic live status
   function getOfferStatus(offer: {
@@ -666,7 +690,7 @@ export default async function AdminOffersPage(props: PageProps) {
       {/* Offers List */}
       <div className="space-y-6">
         <h2 className="text-base font-semibold text-slate-900 flex items-center justify-between uppercase tracking-wide">
-          <span>Configured Promotional Offers ({offers.length})</span>
+          <span>Configured Promotional Offers ({totalOffers})</span>
         </h2>
 
         {offers.length === 0 ? (
@@ -1284,6 +1308,40 @@ export default async function AdminOffersPage(props: PageProps) {
             })}
           </div>
           </>
+        )}
+
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 shadow-sm">
+            <span className="font-mono">
+              Page {currentPage} of {totalPages} ({totalOffers} total)
+            </span>
+            <div className="flex items-center gap-2">
+              {currentPage > 1 ? (
+                <Link
+                  href={`/admin/offers?page=${Math.min(currentPage - 1, totalPages)}`}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700 transition"
+                >
+                  Previous
+                </Link>
+              ) : (
+                <span className="px-3 py-1.5 rounded-lg border border-slate-100 bg-slate-50 font-semibold text-slate-400 cursor-not-allowed">
+                  Previous
+                </span>
+              )}
+              {currentPage < totalPages ? (
+                <Link
+                  href={`/admin/offers?page=${currentPage + 1}`}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700 transition"
+                >
+                  Next
+                </Link>
+              ) : (
+                <span className="px-3 py-1.5 rounded-lg border border-slate-100 bg-slate-50 font-semibold text-slate-400 cursor-not-allowed">
+                  Next
+                </span>
+              )}
+            </div>
+          </div>
         )}
       </div>
     </div>

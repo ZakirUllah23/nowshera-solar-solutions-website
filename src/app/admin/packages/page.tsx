@@ -1,4 +1,5 @@
 import { requireStaffAuth, requireAdminOrOwner } from "@/lib/auth";
+import Link from "next/link";
 import HomepageToggleButton from "@/components/admin/HomepageToggleButton";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath, updateTag } from "next/cache";
@@ -31,21 +32,27 @@ export default async function AdminPackagesPage(props: PageProps) {
   const successMessage =
     typeof searchParams?.success === "string" ? searchParams.success : null;
 
+  const PAGE_SIZE = 25;
+  const rawPage = Number(
+    typeof searchParams?.page === "string" ? searchParams.page : "1"
+  );
+  const currentPage =
+    Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  const from = (currentPage - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+
   const supabase = await createClient();
 
-  // Fetch flat data without complex relational join dependencies
+  // Fetch paginated packages and published products in parallel
   const [
-    { data: packagesData },
-    { data: pricingViewData },
-    { data: packageItemsData },
+    { data: packagesData, count: totalCount },
     { data: publishedProducts },
   ] = await Promise.all([
     supabase
       .from("packages")
-      .select("*")
-      .order("created_at", { ascending: false }),
-    supabase.from("package_pricing_view").select("*"),
-    supabase.from("package_items").select("*"),
+      .select("*", { count: "exact" })
+      .order("created_at", { ascending: false })
+      .range(from, to),
     supabase
       .from("products")
       .select("id, name, sku, regular_price")
@@ -54,6 +61,24 @@ export default async function AdminPackagesPage(props: PageProps) {
   ]);
 
   const packages = packagesData ?? [];
+  const packageIds = packages.map((pkg) => pkg.id);
+
+  const [{ data: pricingViewData }, { data: packageItemsData }] =
+    packageIds.length > 0
+      ? await Promise.all([
+          supabase
+            .from("package_pricing_view")
+            .select("*")
+            .in("package_id", packageIds),
+          supabase
+            .from("package_items")
+            .select("*")
+            .in("package_id", packageIds),
+        ])
+      : [{ data: [] }, { data: [] }];
+
+  const totalPackages = totalCount ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalPackages / PAGE_SIZE));
   const pricingViewMap = new Map(
     (pricingViewData ?? []).map((v) => [v.package_id, v])
   );
@@ -608,7 +633,7 @@ export default async function AdminPackagesPage(props: PageProps) {
       {/* Packages List */}
       <div className="space-y-6">
         <h2 className="text-lg font-semibold text-slate-900">
-          Configured Solar Packages ({packages.length})
+          Configured Solar Packages ({totalPackages})
         </h2>
 
         {packages.length === 0 ? (
@@ -1123,6 +1148,40 @@ export default async function AdminPackagesPage(props: PageProps) {
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 shadow-sm">
+            <span className="font-mono">
+              Page {currentPage} of {totalPages} ({totalPackages} total)
+            </span>
+            <div className="flex items-center gap-2">
+              {currentPage > 1 ? (
+                <Link
+                  href={`/admin/packages?page=${Math.min(currentPage - 1, totalPages)}`}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700 transition"
+                >
+                  Previous
+                </Link>
+              ) : (
+                <span className="px-3 py-1.5 rounded-lg border border-slate-100 bg-slate-50 font-semibold text-slate-400 cursor-not-allowed">
+                  Previous
+                </span>
+              )}
+              {currentPage < totalPages ? (
+                <Link
+                  href={`/admin/packages?page=${currentPage + 1}`}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700 transition"
+                >
+                  Next
+                </Link>
+              ) : (
+                <span className="px-3 py-1.5 rounded-lg border border-slate-100 bg-slate-50 font-semibold text-slate-400 cursor-not-allowed">
+                  Next
+                </span>
+              )}
+            </div>
           </div>
         )}
       </div>

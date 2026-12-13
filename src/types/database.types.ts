@@ -707,6 +707,23 @@ export interface Database {
           discount_value: number | null;
         }[];
       };
+      get_effective_package_prices: {
+        Args: { p_package_ids: string[]; p_at_time?: string };
+        Returns: {
+          package_id: string;
+          component_total: number;
+          calculated_price: number;
+          manual_price_override: number | null;
+          regular_selling_price: number;
+          promotional_price: number;
+          discount_amount: number;
+          is_overridden: boolean;
+          offer_id: string | null;
+          offer_title: string | null;
+          discount_type: DiscountType | null;
+          discount_value: number | null;
+        }[];
+      };
     };
   };
 }

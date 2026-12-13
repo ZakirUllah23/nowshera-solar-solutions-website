@@ -29,6 +29,15 @@ export default async function AdminInquiriesPage(props: PageProps) {
   const statusFilter =
     typeof searchParams?.status === "string" ? searchParams.status : "all";
 
+  const PAGE_SIZE = 25;
+  const rawPage = Number(
+    typeof searchParams?.page === "string" ? searchParams.page : "1"
+  );
+  const currentPage =
+    Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  const from = (currentPage - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+
   const supabase = await createClient();
 
   // Base query for inquiries with joined products, packages, and assigned staff profile
@@ -52,16 +61,32 @@ export default async function AdminInquiriesPage(props: PageProps) {
         full_name,
         role
       )
-    `
+    `,
+      { count: "exact" }
     )
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .range(from, to);
 
   if (statusFilter !== "all") {
     query = query.eq("status", statusFilter as EnquiryStatus);
   }
 
-  const { data: inquiriesData } = await query;
+  const { data: inquiriesData, count: totalCount } = await query;
   const inquiries = inquiriesData ?? [];
+  const totalInquiries = totalCount ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalInquiries / PAGE_SIZE));
+
+  function buildPageHref(page: number) {
+    const params = new URLSearchParams();
+    if (statusFilter !== "all") {
+      params.set("status", statusFilter);
+    }
+    if (page > 1) {
+      params.set("page", String(page));
+    }
+    const qs = params.toString();
+    return qs ? `/admin/inquiries?${qs}` : "/admin/inquiries";
+  }
 
   // Helper for WhatsApp clean phone & prefilled message
   function cleanWhatsAppNumber(phone: string): string {
@@ -224,7 +249,7 @@ export default async function AdminInquiriesPage(props: PageProps) {
       {/* Inquiries List */}
       <div className="space-y-6">
         <h2 className="text-lg font-bold text-slate-900">
-          Active Leads ({inquiries.length})
+          Active Leads ({totalInquiries})
         </h2>
 
         {inquiries.length === 0 ? (
@@ -510,6 +535,40 @@ export default async function AdminInquiriesPage(props: PageProps) {
             })}
           </div>
           </>
+        )}
+
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 shadow-sm">
+            <span className="font-mono">
+              Page {currentPage} of {totalPages} ({totalInquiries} total)
+            </span>
+            <div className="flex items-center gap-2">
+              {currentPage > 1 ? (
+                <Link
+                  href={buildPageHref(Math.min(currentPage - 1, totalPages))}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700 transition"
+                >
+                  Previous
+                </Link>
+              ) : (
+                <span className="px-3 py-1.5 rounded-lg border border-slate-100 bg-slate-50 font-semibold text-slate-400 cursor-not-allowed">
+                  Previous
+                </span>
+              )}
+              {currentPage < totalPages ? (
+                <Link
+                  href={buildPageHref(currentPage + 1)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700 transition"
+                >
+                  Next
+                </Link>
+              ) : (
+                <span className="px-3 py-1.5 rounded-lg border border-slate-100 bg-slate-50 font-semibold text-slate-400 cursor-not-allowed">
+                  Next
+                </span>
+              )}
+            </div>
+          </div>
         )}
       </div>
     </div>

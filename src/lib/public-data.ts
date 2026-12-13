@@ -49,17 +49,20 @@ export async function getHomePageData() {
   const packagesList = featuredPackages ?? [];
   const offersList = featuredOffers ?? [];
 
-  const packagePromoResults = await Promise.all(
-    packagesList.map((pkg) =>
-      supabase.rpc("get_effective_package_price", {
-        p_package_id: pkg.id,
-      })
-    )
-  );
+  const packageIds = packagesList.map((pkg) => pkg.id);
+  const { data: packagePromoRows } =
+    packageIds.length > 0
+      ? await supabase.rpc("get_effective_package_prices", {
+          p_package_ids: packageIds,
+        })
+      : { data: [] };
 
-  const packagePromoEntries = packagesList.map((pkg, idx) => [
+  const promoById = new Map(
+    (packagePromoRows ?? []).map((row) => [row.package_id, row])
+  );
+  const packagePromoEntries = packagesList.map((pkg) => [
     pkg.id,
-    packagePromoResults[idx].data?.[0] ?? null,
+    promoById.get(pkg.id) ?? null,
   ] as const);
 
   return {
@@ -91,12 +94,16 @@ export async function getProductsPageData() {
       .order("display_order", { ascending: true }),
     supabase
       .from("products")
-      .select("*, product_images(id, image_url, is_primary)")
+      .select(
+        "id, name, slug, sku, short_description, description, regular_price, inventory_status, category_id, brand_id, is_featured, specifications, product_images(id, image_url, is_primary)"
+      )
       .eq("publication_status", "published")
       .order("created_at", { ascending: true }),
     supabase
       .from("offers")
-      .select("*")
+      .select(
+        "id, title, description, discount_type, discount_value, start_time, end_time, banner_image_url, is_featured"
+      )
       .eq("is_enabled", true)
       .lte("start_time", now)
       .gte("end_time", now),
@@ -120,7 +127,9 @@ export async function getPackagesPageData() {
 
   const { data: packagesData } = await supabase
     .from("package_pricing_view")
-    .select("*")
+    .select(
+      "package_id, name, slug, capacity_kw, description, featured_image_url, final_selling_price, component_total, calculated_price, manual_price_override, is_manually_overridden, is_featured, inventory_status, installation_cost, additional_costs"
+    )
     .eq("publication_status", "published")
     .order("capacity_kw", { ascending: true });
 
@@ -128,21 +137,26 @@ export async function getPackagesPageData() {
 
   const [{ data: packageItemsData }, { data: productsData }] =
     await Promise.all([
-      supabase.from("package_items").select("*"),
+      supabase
+        .from("package_items")
+        .select("id, package_id, product_id, quantity, notes"),
       supabase.from("products").select("id, name, sku, regular_price"),
     ]);
 
-  const promoResults = await Promise.all(
-    packages.map((pkg) =>
-      supabase.rpc("get_effective_package_price", {
-        p_package_id: pkg.package_id,
-      })
-    )
-  );
+  const packageIds = packages.map((pkg) => pkg.package_id);
+  const { data: promoRows } =
+    packageIds.length > 0
+      ? await supabase.rpc("get_effective_package_prices", {
+          p_package_ids: packageIds,
+        })
+      : { data: [] };
 
-  const promoEntries = packages.map((pkg, idx) => [
+  const promoById = new Map(
+    (promoRows ?? []).map((row) => [row.package_id, row])
+  );
+  const promoEntries = packages.map((pkg) => [
     pkg.package_id,
-    promoResults[idx].data?.[0] ?? null,
+    promoById.get(pkg.package_id) ?? null,
   ] as const);
 
   return {
@@ -163,7 +177,9 @@ export async function getOffersPageData() {
 
   const { data: offersData } = await supabase
     .from("offers")
-    .select("*")
+    .select(
+      "id, title, description, discount_type, discount_value, start_time, end_time, banner_image_url, is_featured"
+    )
     .eq("is_enabled", true)
     .lte("start_time", now)
     .gt("end_time", now)
@@ -192,9 +208,13 @@ export async function getOffersPageData() {
       .order("display_order", { ascending: true }),
     supabase
       .from("package_pricing_view")
-      .select("*")
+      .select(
+        "package_id, name, slug, capacity_kw, description, featured_image_url, final_selling_price, component_total, calculated_price, manual_price_override, is_manually_overridden, is_featured"
+      )
       .eq("publication_status", "published"),
-    supabase.from("package_items").select("*"),
+    supabase
+      .from("package_items")
+      .select("id, package_id, product_id, quantity, notes"),
   ]);
 
   return {

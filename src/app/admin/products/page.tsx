@@ -2,6 +2,7 @@ import { requireStaffAuth, requireAdminOrOwner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { formatPrice } from "@/lib/utils";
 import type { StockStatus, PublicationStatus } from "@/types/database.types";
 import {
@@ -26,27 +27,33 @@ interface ProductSpecs {
 export default async function AdminProductsPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ error?: string; success?: string }>;
+  searchParams?: Promise<{ error?: string; success?: string; page?: string }>;
 }) {
   const params = searchParams ? await searchParams : {};
   const profile = await requireStaffAuth();
   const canEdit = profile.role === "owner" || profile.role === "admin";
   const supabase = await createClient();
 
+  const PAGE_SIZE = 25;
+  const rawPage = Number(params.page ?? "1");
+  const currentPage =
+    Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  const from = (currentPage - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+
   const [
-    { data: products },
+    { data: products, count: totalCount },
     { data: categories },
     { data: brands },
-    { data: packageItems },
-    { data: offerProducts },
-    { data: priceHistoryRows },
   ] = await Promise.all([
     supabase
       .from("products")
       .select(
-        "*, categories(name), brands(name), product_images(id, image_url, is_primary)"
+        "*, categories(name), brands(name), product_images(id, image_url, is_primary)",
+        { count: "exact" }
       )
-      .order("created_at", { ascending: false }),
+      .order("created_at", { ascending: false })
+      .range(from, to),
     supabase
       .from("categories")
       .select("id, name")
@@ -57,12 +64,33 @@ export default async function AdminProductsPage({
       .select("id, name")
       .eq("is_active", true)
       .order("name"),
-    supabase.from("package_items").select("product_id, packages(id, name)"),
-    supabase
-      .from("offer_products")
-      .select("product_id, offers(id, is_enabled, ends_at)"),
-    supabase.from("price_history").select("product_id"),
   ]);
+
+  const productIds = (products ?? []).map((p) => p.id);
+  const [
+    { data: packageItems },
+    { data: offerProducts },
+    { data: priceHistoryRows },
+  ] =
+    productIds.length > 0
+      ? await Promise.all([
+          supabase
+            .from("package_items")
+            .select("product_id, packages(id, name)")
+            .in("product_id", productIds),
+          supabase
+            .from("offer_products")
+            .select("product_id, offers(id, is_enabled, ends_at)")
+            .in("product_id", productIds),
+          supabase
+            .from("price_history")
+            .select("product_id")
+            .in("product_id", productIds),
+        ])
+      : [{ data: [] }, { data: [] }, { data: [] }];
+
+  const totalProducts = totalCount ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalProducts / PAGE_SIZE));
 
   const nowIso = new Date().toISOString();
   const packagesByProduct = new Map<string, { id: string; name: string }[]>();
@@ -636,7 +664,7 @@ export default async function AdminProductsPage({
       <div className="space-y-6">
         <div className="flex items-center justify-between border-b border-slate-200 pb-2">
           <h2 className="text-base font-bold text-slate-900">
-            Existing Products ({products?.length || 0})
+            Existing Products ({totalProducts})
           </h2>
           <span className="text-xs font-mono font-bold text-slate-500">
             EDIT FIELDS BELOW TO INSTANTLY UPDATE /PRODUCTS
@@ -964,6 +992,46 @@ export default async function AdminProductsPage({
             </div>
           );
         })}
+
+        {(!products || products.length === 0) && (
+          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+            No products found on this page.
+          </div>
+        )}
+
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">
+            <span className="font-mono">
+              Page {currentPage} of {totalPages} ({totalProducts} total)
+            </span>
+            <div className="flex items-center gap-2">
+              {currentPage > 1 ? (
+                <Link
+                  href={`/admin/products?page=${currentPage - 1}`}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700 transition"
+                >
+                  Previous
+                </Link>
+              ) : (
+                <span className="px-3 py-1.5 rounded-lg border border-slate-100 bg-slate-50 font-semibold text-slate-400 cursor-not-allowed">
+                  Previous
+                </span>
+              )}
+              {currentPage < totalPages ? (
+                <Link
+                  href={`/admin/products?page=${currentPage + 1}`}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700 transition"
+                >
+                  Next
+                </Link>
+              ) : (
+                <span className="px-3 py-1.5 rounded-lg border border-slate-100 bg-slate-50 font-semibold text-slate-400 cursor-not-allowed">
+                  Next
+                </span>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -25,6 +25,15 @@ export default async function AdminPriceHistoryPage(props: PageProps) {
       ? searchParams.target_type
       : "all";
 
+  const PAGE_SIZE = 25;
+  const rawPage = Number(
+    typeof searchParams?.page === "string" ? searchParams.page : "1"
+  );
+  const currentPage =
+    Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  const from = (currentPage - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+
   const supabase = await createClient();
 
   // Base query with joined profiles
@@ -48,26 +57,54 @@ export default async function AdminPriceHistoryPage(props: PageProps) {
         full_name,
         role
       )
-    `
+    `,
+      { count: "exact" }
     )
     .order("created_at", { ascending: false })
-    .limit(100);
+    .range(from, to);
 
   if (targetTypeFilter === "product" || targetTypeFilter === "package") {
     query = query.eq("target_type", targetTypeFilter);
   }
 
-  const { data: recordsData } = await query;
-  const records = recordsData ?? [];
+  const [
+    { data: recordsData, count: filteredCount },
+    { count: allCount },
+    { count: prodCount },
+    { count: pkgCount },
+  ] = await Promise.all([
+    query,
+    supabase.from("price_history").select("*", { count: "exact", head: true }),
+    supabase
+      .from("price_history")
+      .select("*", { count: "exact", head: true })
+      .eq("target_type", "product"),
+    supabase
+      .from("price_history")
+      .select("*", { count: "exact", head: true })
+      .eq("target_type", "package"),
+  ]);
 
-  // Summary counts
-  const totalCount = records.length;
-  const productCount = records.filter(
-    (r) => r.target_type === "product"
-  ).length;
-  const packageCount = records.filter(
-    (r) => r.target_type === "package"
-  ).length;
+  const records = recordsData ?? [];
+  const matchingTotal = filteredCount ?? 0;
+  const totalPages = Math.max(1, Math.ceil(matchingTotal / PAGE_SIZE));
+
+  // Full-dataset summary counts
+  const totalCount = allCount ?? 0;
+  const productCount = prodCount ?? 0;
+  const packageCount = pkgCount ?? 0;
+
+  function buildPageHref(page: number) {
+    const params = new URLSearchParams();
+    if (targetTypeFilter === "product" || targetTypeFilter === "package") {
+      params.set("target_type", targetTypeFilter);
+    }
+    if (page > 1) {
+      params.set("page", String(page));
+    }
+    const qs = params.toString();
+    return qs ? `/admin/price-history?${qs}` : "/admin/price-history";
+  }
 
   // Format Price Field to a readable badge
   function formatPriceField(field: string) {
@@ -320,6 +357,40 @@ export default async function AdminPriceHistoryPage(props: PageProps) {
           </tbody>
         </table>
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 shadow-sm">
+          <span className="font-mono">
+            Page {currentPage} of {totalPages} ({matchingTotal} total)
+          </span>
+          <div className="flex items-center gap-2">
+            {currentPage > 1 ? (
+              <Link
+                href={buildPageHref(Math.min(currentPage - 1, totalPages))}
+                className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700 transition"
+              >
+                Previous
+              </Link>
+            ) : (
+              <span className="px-3 py-1.5 rounded-lg border border-slate-100 bg-slate-50 font-semibold text-slate-400 cursor-not-allowed">
+                Previous
+              </span>
+            )}
+            {currentPage < totalPages ? (
+              <Link
+                href={buildPageHref(currentPage + 1)}
+                className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700 transition"
+              >
+                Next
+              </Link>
+            ) : (
+              <span className="px-3 py-1.5 rounded-lg border border-slate-100 bg-slate-50 font-semibold text-slate-400 cursor-not-allowed">
+                Next
+              </span>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
