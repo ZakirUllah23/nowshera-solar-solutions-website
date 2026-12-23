@@ -31,18 +31,19 @@ export default function ContactPage() {
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center brightness-[0.92] contrast-[1.03]"
+          className="object-cover object-center"
+          unoptimized
         />
-        {/* Subtle Natural Contrast Overlay */}
-        <div className="absolute inset-0 bg-slate-950/45 z-10" />
+        {/* Left-only gradient overlay so text is readable while the right side stays bright */}
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-950/45 to-transparent z-10" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 text-center">
-          <div className="max-w-3xl mx-auto space-y-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 text-left">
+          <div className="w-full md:w-[70%] space-y-4">
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight">
               Get in Touch with Our Solar Experts
             </h1>
 
-            <p className="text-sm sm:text-base md:text-lg text-slate-200 leading-relaxed font-normal max-w-2xl mx-auto">
+            <p className="text-sm sm:text-base md:text-lg text-slate-200 leading-relaxed font-normal max-w-2xl">
               Visit our warehouse and showroom on GT Road, Nowshera, call our wholesale hotline, or
               submit a site survey request for a custom commercial or residential solar quotation.
             </p>

@@ -9,23 +9,24 @@
  */
 
 export const SITE_IMAGES = {
-  logo: "/images/logo/logo.png",
+  logo: "/images/logo/logo.webp",
   heroes: {
     home: [
-      "/images/heroes/home-hero-1.jpg",
-      "/images/heroes/home-hero-2.jpg",
-      "/images/heroes/home-hero-3.jpg",
+      "/images/home/showcase-1.webp",
+      "/images/home/showcase-2.jpg",
+      "/images/home/showcase-3.jpg",
+      "/images/home/showcase-4.jpg",
     ],
-    products: "/images/heroes/products-hero.jpg",
-    packages: "/images/heroes/packages-hero.jpg",
-    offers: "/images/heroes/offers-hero.jpg",
-    about: "/images/heroes/about-hero.jpg",
-    contact: "/images/heroes/contact-hero.jpg",
+    products: "/images/heroes/Products-page-hero.webp",
+    packages: "/images/heroes/Packages-page-hero.webp",
+    offers: "/images/heroes/Offers-page-hero.webp",
+    about: "/images/heroes/About-page-hero.webp",
+    contact: "/images/heroes/Contact-page-hero.webp",
   },
   divisions: {
-    panels: "/images/divisions/Panels.jpeg",
-    inverters: "/images/divisions/inverters.jpeg",
-    batteries: "/images/divisions/batteries.jpeg",
+    panels: "/images/divisions/panels.webp",
+    inverters: "/images/divisions/inverters.webp",
+    batteries: "/images/divisions/batteries.webp",
   },
   installations: [
     "/images/installations/install-1.webp",
@@ -37,8 +38,8 @@ export const SITE_IMAGES = {
     "/images/installations/install-7.webp",
   ],
   about: {
-    managerHeadshot: "/images/about/rahil-khan.jpg",
-    repairShop: "/images/about/repair-shop.jpg",
+    managerHeadshot: "/images/about/owner.jpeg",
+    repairShop: "/images/about/Repair_section.webp",
   },
 } as const;
 

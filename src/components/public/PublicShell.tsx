@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { SITE_IMAGES } from "@/config/siteImages";
 import {
-  Sun,
   MapPin,
   Phone,
   Menu,
@@ -77,9 +78,13 @@ export default function PublicShell({ children }: PublicShellProps) {
             {/* Left: Brand Logo */}
             <div className="flex items-center">
               <Link href="/" className="flex items-center gap-2.5 group">
-                <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-xs group-hover:bg-blue-700 transition shrink-0">
-                  <Sun className="w-4 h-4 fill-white text-white" />
-                </div>
+                <Image
+                  src={SITE_IMAGES.logo}
+                  alt="Nowshera Solar Solutions Logo"
+                  width={60}
+                  height={56}
+                  className="w-[60px] h-14 rounded-lg object-contain shrink-0"
+                />
                 <span className="text-sm sm:text-base font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition truncate">
                   Nowshera Solar Solutions
                 </span>
@@ -164,9 +169,13 @@ export default function PublicShell({ children }: PublicShellProps) {
             {/* Column 1: Company Overview */}
             <div className="space-y-3">
               <Link href="/" className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shrink-0">
-                  <Sun className="w-4 h-4 fill-white text-white" />
-                </div>
+                <Image
+                  src={SITE_IMAGES.logo}
+                  alt="Nowshera Solar Solutions Logo"
+                  width={60}
+                  height={56}
+                  className="w-[58px] h-14 rounded-lg object-contain shrink-0"
+                />
                 <span className="text-base font-bold text-white tracking-tight">
                   Nowshera Solar Solutions
                 </span>
@@ -373,7 +382,7 @@ export default function PublicShell({ children }: PublicShellProps) {
 
           {/* Centered Copyright Only */}
           <div className="mt-8 pt-6 border-t border-slate-800 text-center text-xs text-slate-400 font-mono">
-            <p>&copy; 2026 Nowshera Solar Solutions. All Rights Reserved.</p>
+            <p>&copy; 2026 <Link href="/login">Nowshera Solar Solutions</Link>. All Rights Reserved.</p>
           </div>
         </div>
       </footer>
