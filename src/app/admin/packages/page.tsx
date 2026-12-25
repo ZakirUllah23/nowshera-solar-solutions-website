@@ -171,7 +171,6 @@ export default async function AdminPackagesPage(props: PageProps) {
     }
 
     updateTag("public-packages");
-    revalidatePath("/packages");
     revalidatePath("/admin/packages");
     redirect(
       `/admin/packages?success=${encodeURIComponent(
@@ -270,7 +269,6 @@ export default async function AdminPackagesPage(props: PageProps) {
     }
 
     updateTag("public-packages");
-    revalidatePath("/packages");
     revalidatePath("/admin/packages");
     revalidatePath("/admin/price-history");
     redirect(
@@ -309,7 +307,6 @@ export default async function AdminPackagesPage(props: PageProps) {
     }
 
     updateTag("public-packages");
-    revalidatePath("/packages");
     revalidatePath("/admin/packages");
     revalidatePath("/admin/price-history");
     redirect(
@@ -337,7 +334,6 @@ export default async function AdminPackagesPage(props: PageProps) {
     }
 
     updateTag("public-packages");
-    revalidatePath("/packages");
     revalidatePath("/admin/packages");
     revalidatePath("/admin/price-history");
     redirect(
@@ -365,7 +361,6 @@ export default async function AdminPackagesPage(props: PageProps) {
     }
 
     updateTag("public-packages");
-    revalidatePath("/packages");
     revalidatePath("/admin/packages");
     redirect(
       `/admin/packages?success=${encodeURIComponent(

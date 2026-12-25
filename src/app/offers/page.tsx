@@ -378,7 +378,7 @@ export default async function PublicOffersPage() {
                 return (
                   <article
                     key={offer.id}
-                    className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm hover:border-blue-400 hover:shadow-md transition-all duration-200 flex flex-col justify-between group"
+                    className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl overflow-hidden shadow-sm hover:border-blue-400 hover:shadow-md transition-all duration-200 flex flex-col justify-between group"
                   >
                     <div>
                       {/* 1. TOP BANNER IMAGE (High-Resolution Banner Across Top) */}

@@ -12,7 +12,7 @@ export const SITE_IMAGES = {
   logo: "/images/logo/logo.webp",
   heroes: {
     home: [
-      "/images/home/showcase-1.webp",
+      "/images/home/Home-page-hero.webp",
       "/images/home/showcase-2.jpg",
       "/images/home/showcase-3.jpg",
       "/images/home/showcase-4.jpg",

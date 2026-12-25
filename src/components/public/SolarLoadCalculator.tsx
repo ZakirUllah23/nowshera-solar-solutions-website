@@ -201,7 +201,39 @@ const CATEGORY_TABS: { key: CategoryKey; label: string; icon: typeof Home }[] = 
   { key: "industrial", label: "Industrial", icon: Factory },
 ];
 
-export default function SolarLoadCalculator() {
+export interface CalculatorPackagePromo {
+  offer_id: string | null;
+  regular_selling_price: number;
+  promotional_price: number;
+  discount_amount: number;
+}
+
+export interface CalculatorPackage {
+  package_id: string;
+  name: string;
+  slug?: string | null;
+  capacity_kw: number;
+  description?: string | null;
+  final_selling_price: number;
+  inventory_status: string;
+  is_featured: boolean;
+  promo?: CalculatorPackagePromo | null;
+  items?: {
+    id: string;
+    quantity: number;
+    product_name?: string | null;
+  }[];
+}
+
+function formatPkr(val: number) {
+  return `PKR ${Number(val || 0).toLocaleString("en-PK")}`;
+}
+
+export default function SolarLoadCalculator({
+  packages = [],
+}: {
+  packages?: CalculatorPackage[];
+}) {
   const [activeTab, setActiveTab] = useState<CategoryKey>("residential");
 
   // 1. ISOLATED TAB STATES:
@@ -284,87 +316,100 @@ export default function SolarLoadCalculator() {
     return counts;
   }, [quantitiesByTab]);
 
-  // Dynamic system recommendation (shifts up/down between 3kW, 5kW, 6kW, 10kW, 15kW, 20kW+)
+  // Pre-sort packages once by capacity_kw ascending so every click is an O(N) in-memory lookup
+  const sortedPackages = useMemo(() => {
+    return [...packages].sort(
+      (a, b) => Number(a.capacity_kw) - Number(b.capacity_kw)
+    );
+  }, [packages]);
+
+  // Dynamic system recommendation from actual published packages & promotional offers
   const recommendation = useMemo(() => {
     if (activeTotalWatts === 0) {
       return {
+        isZero: true,
+        noMatch: false,
+        isPromo: false,
+        badge: "START SIZING",
         capacity: "0 kW",
         name: "Add Appliances to Calculate System",
-        inverter: "Select running appliances on the left",
-        panels: "Solar PV sizing will appear here",
-        battery: "Storage capacity will appear here",
+        priceLabel: null as string | null,
+        regularPriceLabel: null as string | null,
+        savingsLabel: null as string | null,
+        description: "Select running appliances on the left to match a live package or promotional offer.",
+        items: [] as { id: string; quantity: number; product_name?: string | null }[],
         generation: "0 Units / Month",
-        badge: "START SIZING",
-        isZero: true,
-      };
-    } else if (activeTotalWatts <= 2800) {
-      return {
-        capacity: "3.2 kW",
-        name: "3.2kW Residential Off-Grid System",
-        inverter: "3.2kW Pure Sine Wave Hybrid Inverter",
-        panels: "6× 585W N-Type Bifacial Panels (3,510W PV)",
-        battery: "2.5kWh – 5.12kWh LiFePO4 Lithium Bank",
-        generation: "380 – 440 Units / Month",
-        badge: "RECOMMENDED: 3.2kW STARTER",
-        isZero: false,
-      };
-    } else if (activeTotalWatts <= 4800) {
-      return {
-        capacity: "5.0 kW",
-        name: "5kW Medium Home Hybrid System",
-        inverter: "5kW Dual-MPPT IP65 Hybrid Inverter",
-        panels: "8× 585W N-Type Bifacial Panels (4,680W PV)",
-        battery: "5.12kWh 48V LiFePO4 Lithium Bank",
-        generation: "600 – 700 Units / Month",
-        badge: "RECOMMENDED: 5kW HYBRID",
-        isZero: false,
-      };
-    } else if (activeTotalWatts <= 7200) {
-      return {
-        capacity: "6.0 kW",
-        name: "6kW Complete Residential Solar System",
-        inverter: "6kW Dual-MPPT IP65 Hybrid Inverter",
-        panels: "10× 585W N-Type Bifacial Panels (5,850W PV)",
-        battery: "5.12kWh 48V 100Ah LiFePO4 Wall Mount",
-        generation: "720 – 850 Units / Month",
-        badge: "RECOMMENDED: 6kW POPULAR",
-        isZero: false,
-      };
-    } else if (activeTotalWatts <= 11500) {
-      return {
-        capacity: "10.0 kW",
-        name: "10kW Commercial Hybrid System",
-        inverter: "10kW Three-Phase IP65 Dual-MPPT Hybrid",
-        panels: "16× 585W N-Type Bifacial Panels (9,360W PV)",
-        battery: "10.24kWh High-Voltage LiFePO4 Lithium Bank",
-        generation: "1,250 – 1,450 Units / Month",
-        badge: "RECOMMENDED: 10kW THREE-PHASE",
-        isZero: false,
-      };
-    } else if (activeTotalWatts <= 17000) {
-      return {
-        capacity: "15.0 kW",
-        name: "15kW Industrial Hybrid System",
-        inverter: "15kW Three-Phase Industrial Solar Inverter",
-        panels: "24× 585W N-Type Bifacial Panels (14,040W PV)",
-        battery: "15kWh+ Lithium Storage Bank",
-        generation: "1,900 – 2,200 Units / Month",
-        badge: "RECOMMENDED: 15kW HEAVY-DUTY",
-        isZero: false,
-      };
-    } else {
-      return {
-        capacity: "20.0 kW+",
-        name: "20kW+ Industrial High-Capacity Solution",
-        inverter: "20kW – 50kW Industrial Inverter Bank",
-        panels: "32+× 585W High-Output Bifacial Panels",
-        battery: "High-Capacity Industrial Battery Bank",
-        generation: "2,500 – 3,500+ Units / Month",
-        badge: "RECOMMENDED: 20kW+ INDUSTRIAL",
-        isZero: false,
       };
     }
-  }, [activeTotalWatts]);
+
+    const calculatedKw = activeTotalWatts / 1000;
+    const eligible = sortedPackages.filter(
+      (pkg) => Number(pkg.capacity_kw) >= calculatedKw
+    );
+
+    if (eligible.length === 0) {
+      return {
+        isZero: false,
+        noMatch: true,
+        isPromo: false,
+        badge: "CUSTOM SIZING REQUIRED",
+        capacity: `${activeTotalKw} kW`,
+        name: "No Promotional Offer or Suggested Package",
+        priceLabel: null as string | null,
+        regularPriceLabel: null as string | null,
+        savingsLabel: null as string | null,
+        description: `There is no promotional offer or suggested package currently available for ${activeTotalKw} kW. Request a custom turnkey quotation on WhatsApp.`,
+        items: [] as { id: string; quantity: number; product_name?: string | null }[],
+        generation: `${Math.round(calculatedKw * 120)} – ${Math.round(calculatedKw * 140)} Units / Month`,
+      };
+    }
+
+    // 1. Find the nearest (smallest) capacity tier that covers calculatedKw
+    const nearestCapacity = Number(eligible[0].capacity_kw);
+    const nearestTierPackages = eligible.filter(
+      (pkg) => Number(pkg.capacity_kw) === nearestCapacity
+    );
+
+    // 2. Check if there is a promotional offer on that specific nearest capacity tier
+    const promoOnNearest = nearestTierPackages.find(
+      (pkg) =>
+        pkg.promo &&
+        pkg.promo.offer_id &&
+        Number(pkg.promo.discount_amount) > 0
+    );
+    const matched = promoOnNearest ?? nearestTierPackages[0];
+    const hasPromo = Boolean(
+      matched.promo &&
+        matched.promo.offer_id &&
+        Number(matched.promo.discount_amount) > 0
+    );
+
+    const estMinUnits = Math.round(Number(matched.capacity_kw) * 120);
+    const estMaxUnits = Math.round(Number(matched.capacity_kw) * 140);
+
+    return {
+      isZero: false,
+      noMatch: false,
+      isPromo: hasPromo,
+      badge: hasPromo
+        ? `PROMOTIONAL OFFER: ${matched.capacity_kw} kW`
+        : `RECOMMENDED PACKAGE: ${matched.capacity_kw} kW`,
+      capacity: `${matched.capacity_kw} kW`,
+      name: matched.name,
+      priceLabel: hasPromo
+        ? formatPkr(matched.promo!.promotional_price)
+        : formatPkr(matched.final_selling_price),
+      regularPriceLabel: hasPromo
+        ? formatPkr(matched.promo!.regular_selling_price)
+        : null,
+      savingsLabel: hasPromo
+        ? formatPkr(matched.promo!.discount_amount)
+        : null,
+      description: matched.description || null,
+      items: matched.items ?? [],
+      generation: `${estMinUnits.toLocaleString("en-PK")} – ${estMaxUnits.toLocaleString("en-PK")} Units / Month`,
+    };
+  }, [activeTotalWatts, activeTotalKw, sortedPackages]);
 
   // Construct WhatsApp pre-filled consultation link
   const waUrl = useMemo(() => {
@@ -405,40 +450,34 @@ Please share a custom turnkey quotation with today's hardware prices and survey 
   ]);
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-      {/* Widget Header Banner */}
-      <div className="p-6 sm:p-8 border-b border-slate-200 bg-slate-50/70">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wider border border-blue-200">
-              <Calculator className="w-3.5 h-3.5 text-blue-600" />
-              Sizing &amp; Load Calculator
-            </span>
-            <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              Custom Solar Load Calculator
+    <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
+      {/* Compact Widget Header */}
+      <div className="px-4 py-3 sm:px-5 sm:py-4 border-b border-slate-200 bg-slate-50/80">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Calculator className="w-4 h-4 text-blue-600 shrink-0" />
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+              Solar Load Calculator
             </h3>
-            <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
-              Choose your category tab below to calculate your running wattage with isolated state per category and match the optimal solar system tier.
-            </p>
           </div>
 
-          {/* Real-Time Running Load for the Active Tab */}
-          <div className="flex sm:flex-col items-baseline sm:items-end justify-between border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-200 shrink-0">
-            <span className="text-[11px] uppercase font-mono font-bold text-slate-500">
-              {activeTab} Running Load
+          {/* Real-Time Running Load Subtotal */}
+          <div className="flex items-baseline gap-2">
+            <span className="text-[10px] uppercase font-mono font-bold text-slate-500">
+              Subtotal:
             </span>
-            <span className="text-2xl sm:text-3xl font-mono font-black text-blue-600">
-              {activeTotalWatts.toLocaleString()}{" "}
-              <span className="text-sm font-bold text-slate-600">W</span>
+            <span className="text-lg sm:text-xl font-mono font-black text-blue-600 tabular-nums">
+              {activeTotalWatts.toLocaleString()}
+              <span className="text-xs font-bold text-slate-600 ml-0.5">W</span>
             </span>
-            <span className="text-xs font-mono font-semibold text-slate-700">
-              (~{activeTotalKw} kW Required)
+            <span className="text-xs font-mono font-semibold text-slate-600 tabular-nums">
+              ({activeTotalKw} kW)
             </span>
           </div>
         </div>
 
-        {/* Category Tabs: Residential, Commercial, Agricultural, Industrial */}
-        <div className="flex items-center gap-2 overflow-x-auto pt-6 no-scrollbar">
+        {/* Category Tabs */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pt-2.5 no-scrollbar">
           {CATEGORY_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
@@ -449,21 +488,21 @@ Please share a custom turnkey quotation with today's hardware prices and survey 
                 key={tab.key}
                 type="button"
                 onClick={() => setActiveTab(tab.key)}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-bold transition-colors shrink-0 cursor-pointer ${
                   isActive
-                    ? "bg-blue-600 text-white shadow-xs"
+                    ? "bg-blue-600 text-white"
                     : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 hover:text-blue-600"
                 }`}
               >
                 <Icon
-                  className={`w-4 h-4 ${
+                  className={`w-3.5 h-3.5 ${
                     isActive ? "text-white" : "text-slate-500"
                   }`}
                 />
                 <span>{tab.label}</span>
                 {count > 0 && (
                   <span
-                    className={`ml-1 px-1.5 py-0.2 rounded-full font-mono text-[10px] font-black ${
+                    className={`px-1.5 py-0.2 rounded-full font-mono text-[10px] font-black ${
                       isActive
                         ? "bg-white/20 text-white"
                         : "bg-blue-50 text-blue-700 border border-blue-200"
@@ -478,12 +517,12 @@ Please share a custom turnkey quotation with today's hardware prices and survey 
         </div>
       </div>
 
-      {/* Floating / Side-by-Side Responsive Layout */}
-      <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Active Category Appliances */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="flex items-center justify-between text-xs font-mono font-bold text-slate-500 uppercase pb-1 border-b border-slate-100">
-            <span className="capitalize">{activeTab} Electrical Load</span>
+      {/* Compact Side-by-Side Layout */}
+      <div className="p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+        {/* Left Column: Compact Appliance List */}
+        <div className="lg:col-span-7 space-y-2">
+          <div className="flex items-center justify-between text-[11px] font-mono font-bold text-slate-500 uppercase pb-1 border-b border-slate-100">
+            <span className="capitalize">{activeTab} Appliances</span>
             <div className="flex items-center gap-3">
               {activeTabTotalItems > 0 && (
                 <button
@@ -496,7 +535,7 @@ Please share a custom turnkey quotation with today's hardware prices and survey 
                   <span>clear</span>
                 </button>
               )}
-              <span>Quantity</span>
+              <span>Qty</span>
             </div>
           </div>
 
@@ -508,45 +547,45 @@ Please share a custom turnkey quotation with today's hardware prices and survey 
               return (
                 <div
                   key={app.id}
-                  className="py-3.5 flex items-center justify-between gap-3 group"
+                  className="py-1.5 flex items-center justify-between gap-2"
                 >
-                  <div className="space-y-0.5 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-slate-900 truncate">
-                        {app.name}
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="text-xs sm:text-sm font-semibold text-slate-900 truncate">
+                      {app.name}
+                    </span>
+                    <span className="font-mono text-[10px] text-slate-400 shrink-0">
+                      {app.watts}W
+                    </span>
+                    {qty > 0 && (
+                      <span className="font-mono text-[10px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200 shrink-0">
+                        {runningWatts}W
                       </span>
-                      {qty > 0 && (
-                        <span className="font-mono text-[11px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200 shrink-0">
-                          {runningWatts}W
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-slate-500">{app.hint}</p>
+                    )}
                   </div>
 
-                  {/* Quantity Stepper (+ and - buttons) */}
-                  <div className="flex items-center gap-2 shrink-0">
+                  {/* Compact Quantity Stepper */}
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => updateQty(app.id, -1)}
                       disabled={qty === 0}
-                      className="w-9 h-9 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-30 disabled:pointer-events-none text-slate-700 font-bold flex items-center justify-center transition active:scale-95 cursor-pointer"
+                      className="w-7 h-7 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-30 disabled:pointer-events-none text-slate-700 flex items-center justify-center transition active:scale-95 cursor-pointer"
                       aria-label={`Decrease ${app.name}`}
                     >
-                      <Minus className="w-4 h-4" />
+                      <Minus className="w-3.5 h-3.5" />
                     </button>
 
-                    <span className="w-8 text-center font-mono font-black text-slate-900 text-base">
+                    <span className="w-6 text-center font-mono font-bold text-slate-900 text-sm tabular-nums">
                       {qty}
                     </span>
 
                     <button
                       type="button"
                       onClick={() => updateQty(app.id, 1)}
-                      className="w-9 h-9 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold flex items-center justify-center transition active:scale-95 shadow-xs cursor-pointer"
+                      className="w-7 h-7 rounded-md border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 flex items-center justify-center transition active:scale-95 cursor-pointer"
                       aria-label={`Increase ${app.name}`}
                     >
-                      <Plus className="w-4 h-4" />
+                      <Plus className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
@@ -555,87 +594,105 @@ Please share a custom turnkey quotation with today's hardware prices and survey 
           </div>
         </div>
 
-        {/* Right Column: Floating Sticky Recommendation Side Panel */}
-        <div className="lg:col-span-5 sticky top-24">
-          <div className="bg-gradient-to-br from-blue-50/70 via-white to-slate-50 rounded-xl border border-blue-200 p-6 space-y-5 shadow-xs">
-            <div className="space-y-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-600 text-white text-[11px] font-bold tracking-wider uppercase font-mono">
-                <Sparkles className="w-3.5 h-3.5" />
-                {recommendation.badge}
-              </span>
-
-              <h4 className="text-xl font-black text-slate-900 tracking-tight leading-snug">
-                {recommendation.name}
-              </h4>
-
-              <div className="pt-2 flex items-baseline gap-2">
-                <span className="font-mono text-3xl font-black text-blue-600">
-                  {recommendation.capacity}
+        {/* Right Column: Compact Suggested Package / Offer */}
+        <div className="lg:col-span-5 lg:sticky lg:top-20">
+          <div
+            className={`rounded-lg border p-3.5 sm:p-4 space-y-3 ${
+              recommendation.isPromo
+                ? "bg-amber-50/50 border-amber-300"
+                : recommendation.noMatch
+                  ? "bg-slate-50 border-slate-300"
+                  : "bg-blue-50/40 border-blue-200"
+            }`}
+          >
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-white text-[10px] font-bold tracking-wider uppercase font-mono ${
+                    recommendation.isPromo
+                      ? "bg-amber-600"
+                      : recommendation.noMatch
+                        ? "bg-slate-700"
+                        : "bg-blue-600"
+                  }`}
+                >
+                  <Sparkles className="w-3 h-3" />
+                  {recommendation.badge}
                 </span>
-                <span className="text-xs text-slate-500 font-medium">
+                <span className="text-[11px] text-slate-500 font-medium">
                   {recommendation.isZero
                     ? "Adjust quantities"
-                    : "Optimal System Match"}
+                    : recommendation.noMatch
+                      ? "Custom sizing"
+                      : recommendation.isPromo
+                        ? "Promo Offer"
+                        : "Best Match"}
                 </span>
               </div>
+
+              <div className="flex items-baseline justify-between gap-2">
+                <h4 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-snug">
+                  {recommendation.name}
+                </h4>
+                <span
+                  className={`font-mono text-xl sm:text-2xl font-black shrink-0 ${
+                    recommendation.isPromo
+                      ? "text-amber-600"
+                      : recommendation.noMatch
+                        ? "text-slate-700"
+                        : "text-blue-600"
+                  }`}
+                >
+                  {recommendation.capacity}
+                </span>
+              </div>
+
+              {recommendation.priceLabel && (
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <span className="font-mono text-lg sm:text-xl font-black text-slate-900">
+                    {recommendation.priceLabel}
+                  </span>
+                  {recommendation.regularPriceLabel && (
+                    <span className="font-mono text-xs text-slate-400 line-through">
+                      {recommendation.regularPriceLabel}
+                    </span>
+                  )}
+                  {recommendation.savingsLabel && (
+                    <span className="font-mono text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+                      Save {recommendation.savingsLabel}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
 
-            {/* Hardware Specification Breakdown */}
-            <div className="space-y-2.5 pt-2 border-t border-slate-200 text-xs">
-              <div className="flex items-start gap-2.5">
-                <Cpu className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-slate-900 block">
-                    Hybrid Inverter:
-                  </span>
-                  <span className="text-slate-600">
-                    {recommendation.inverter}
-                  </span>
-                </div>
-              </div>
+            {/* Compact Hardware & Output */}
+            <div className="space-y-2 pt-2 border-t border-slate-200 text-xs">
+              {recommendation.items.length > 0 && (
+                <ul className="space-y-1 text-slate-600">
+                  {recommendation.items.slice(0, 4).map((item) => (
+                    <li key={item.id} className="flex items-center gap-1.5 truncate">
+                      <Cpu className="w-3 h-3 text-blue-600 shrink-0" />
+                      <span className="truncate">
+                        <span className="font-mono font-bold text-slate-800">
+                          {item.quantity}×
+                        </span>{" "}
+                        {item.product_name || "Solar Component"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
 
-              <div className="flex items-start gap-2.5">
-                <Sun className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-slate-900 block">
-                    Solar PV Array:
-                  </span>
-                  <span className="text-slate-600">
-                    {recommendation.panels}
-                  </span>
-                </div>
+              <div className="flex items-center justify-between gap-2 text-[11px] pt-0.5">
+                <span className="flex items-center gap-1 font-bold text-slate-700">
+                  <Zap className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                  Est. Output:
+                </span>
+                <span className="text-slate-700 font-mono font-semibold">
+                  {recommendation.generation}
+                </span>
               </div>
-
-              <div className="flex items-start gap-2.5">
-                <BatteryCharging className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-slate-900 block">
-                    Battery Storage:
-                  </span>
-                  <span className="text-slate-600">
-                    {recommendation.battery}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2.5">
-                <Zap className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-slate-900 block">
-                    Monthly Output Yield:
-                  </span>
-                  <span className="text-slate-600 font-mono font-semibold">
-                    {recommendation.generation}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-3 rounded-lg bg-blue-100/50 border border-blue-200/60 text-[11px] text-blue-900 flex items-start gap-2">
-              <Info className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
-              <span>
-                Calculated with 25% safety surge margin for motor startup and battery backup charging.
-              </span>
             </div>
 
             {/* Direct WhatsApp CTA Action */}
@@ -643,16 +700,16 @@ Please share a custom turnkey quotation with today's hardware prices and survey 
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full flex items-center justify-center gap-2.5 px-5 py-3 rounded-lg bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs sm:text-sm shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs shadow-xs active:scale-[0.99] transition-all"
             >
               <svg
-                className="w-4 h-4 fill-current shrink-0"
+                className="w-3.5 h-3.5 fill-current shrink-0"
                 viewBox="0 0 24 24"
               >
                 <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
               </svg>
               <span>Get Custom Quotation on WhatsApp</span>
-              <ArrowRight className="w-4 h-4 ml-auto" />
+              <ArrowRight className="w-3.5 h-3.5 ml-auto" />
             </a>
           </div>
         </div>

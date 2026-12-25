@@ -216,7 +216,6 @@ export default async function AdminOffersPage(props: PageProps) {
 
     updateTag("public-offers");
     revalidatePath("/admin/offers");
-    revalidatePath("/offers");
     revalidatePath("/");
     revalidatePath("/admin");
     redirect("/admin/offers");
@@ -309,7 +308,6 @@ export default async function AdminOffersPage(props: PageProps) {
 
     updateTag("public-offers");
     revalidatePath("/admin/offers");
-    revalidatePath("/offers");
     revalidatePath("/admin");
     redirect(
       `/admin/offers?success=${encodeURIComponent(
@@ -361,7 +359,6 @@ export default async function AdminOffersPage(props: PageProps) {
 
     updateTag("public-offers");
     revalidatePath("/admin/offers");
-    revalidatePath("/offers");
   }
 
   // 3. Assign Package to Offer
@@ -390,7 +387,6 @@ export default async function AdminOffersPage(props: PageProps) {
 
     updateTag("public-offers");
     revalidatePath("/admin/offers");
-    revalidatePath("/offers");
   }
 
   // 4. Remove Assigned Product
@@ -414,7 +410,6 @@ export default async function AdminOffersPage(props: PageProps) {
 
     updateTag("public-offers");
     revalidatePath("/admin/offers");
-    revalidatePath("/offers");
   }
 
   // 5. Remove Assigned Package
@@ -438,7 +433,6 @@ export default async function AdminOffersPage(props: PageProps) {
 
     updateTag("public-offers");
     revalidatePath("/admin/offers");
-    revalidatePath("/offers");
   }
 
   // 6. Toggle Offer Status
@@ -458,7 +452,6 @@ export default async function AdminOffersPage(props: PageProps) {
 
     updateTag("public-offers");
     revalidatePath("/admin/offers");
-    revalidatePath("/offers");
   }
 
   // 7. Delete Offer
@@ -475,7 +468,6 @@ export default async function AdminOffersPage(props: PageProps) {
 
     updateTag("public-offers");
     revalidatePath("/admin/offers");
-    revalidatePath("/offers");
     revalidatePath("/admin");
   }
 
@@ -505,7 +497,6 @@ export default async function AdminOffersPage(props: PageProps) {
 
     updateTag("public-offers");
     revalidatePath("/admin/offers");
-    revalidatePath("/offers");
     revalidatePath("/");
     redirect(
       `/admin/offers?success=${encodeURIComponent(

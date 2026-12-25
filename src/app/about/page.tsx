@@ -82,7 +82,7 @@ export default function AboutPage() {
           {/* 3-Card Grid: Desktop (lg:grid-cols-3), Tablet (md:grid-cols-2), Mobile (grid-cols-1) */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {/* Card 1: Strategic Mission */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 space-y-4 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
+            <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-6 sm:p-7 space-y-4 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
               <div className="space-y-3">
                 {/* Header: Title on Left, Clean Icon on Right */}
                 <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
@@ -125,7 +125,7 @@ export default function AboutPage() {
             </div>
 
             {/* Card 2: Long-Term Vision */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 space-y-4 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
+            <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-6 sm:p-7 space-y-4 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
               <div className="space-y-3">
                 {/* Header: Title on Left, Clean Icon on Right */}
                 <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
@@ -167,7 +167,7 @@ export default function AboutPage() {
             </div>
 
             {/* Card 3: Core Values */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 space-y-4 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
+            <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-6 sm:p-7 space-y-4 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
               <div className="space-y-3">
                 {/* Header: Title on Left, Clean Icon on Right */}
                 <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
@@ -319,7 +319,7 @@ export default function AboutPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
             {/* 1. Electrical & Net-Metering Engineers */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 space-y-4 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
+            <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-6 sm:p-7 space-y-4 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
               <div className="space-y-3">
                 {/* Centered Icon with Uniform Blue Coloring */}
                 <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mx-auto shadow-2xs">
@@ -356,7 +356,7 @@ export default function AboutPage() {
             </div>
 
             {/* 2. Site Survey & Structure Technicians */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 space-y-4 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
+            <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-6 sm:p-7 space-y-4 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
               <div className="space-y-3">
                 {/* Centered Icon with Uniform Blue Coloring */}
                 <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mx-auto shadow-2xs">
@@ -393,7 +393,7 @@ export default function AboutPage() {
             </div>
 
             {/* 3. Logistics & Wholesale Dispatch */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 space-y-4 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
+            <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-6 sm:p-7 space-y-4 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
               <div className="space-y-3">
                 {/* Centered Icon with Uniform Blue Coloring */}
                 <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mx-auto shadow-2xs">
@@ -548,7 +548,7 @@ export default function AboutPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Tile 1: AEDB & PEC Standards */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
+            <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-6 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
               <div className="space-y-3">
                 {/* Centered Icon with Corporate Blue Coloring */}
                 <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mx-auto shadow-2xs">
@@ -566,7 +566,7 @@ export default function AboutPage() {
             </div>
 
             {/* Tile 2: 10–25 Year Warranty */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
+            <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-6 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
               <div className="space-y-3">
                 {/* Centered Icon with Corporate Blue Coloring */}
                 <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mx-auto shadow-2xs">
@@ -584,7 +584,7 @@ export default function AboutPage() {
             </div>
 
             {/* Tile 3: Transparent Wholesale */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
+            <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-6 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
               <div className="space-y-3">
                 {/* Centered Icon with Corporate Blue Coloring */}
                 <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mx-auto shadow-2xs">
@@ -602,7 +602,7 @@ export default function AboutPage() {
             </div>
 
             {/* Tile 4: 24/7 Hotline Support */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
+            <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-6 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
               <div className="space-y-3">
                 {/* Centered Icon with Corporate Blue Coloring */}
                 <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mx-auto shadow-2xs">

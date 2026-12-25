@@ -74,7 +74,7 @@ export default function ContactPage() {
             {/* Left Column: 4 Key Contact Channels with Corporate Blue Icons */}
             <div className="space-y-4 flex flex-col justify-between">
               {/* Channel 1: Headquarters Address */}
-              <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 flex items-start gap-4 shadow-sm hover:border-blue-300 transition">
+              <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-5 sm:p-6 flex items-start gap-4 shadow-sm hover:border-blue-300 transition">
                 <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0 text-blue-600 shadow-2xs">
                   <MapPin className="w-6 h-6" />
                 </div>
@@ -112,7 +112,7 @@ export default function ContactPage() {
               </div>
 
               {/* Channel 2: Wholesale & Retail Hotlines */}
-              <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 flex items-start gap-4 shadow-sm hover:border-blue-300 transition">
+              <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-5 sm:p-6 flex items-start gap-4 shadow-sm hover:border-blue-300 transition">
                 <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0 text-blue-600 shadow-2xs">
                   <Phone className="w-6 h-6" />
                 </div>
@@ -144,7 +144,7 @@ export default function ContactPage() {
               </div>
 
               {/* Channel 3: Official Email Desks */}
-              <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 flex items-start gap-4 shadow-sm hover:border-blue-300 transition">
+              <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-5 sm:p-6 flex items-start gap-4 shadow-sm hover:border-blue-300 transition">
                 <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0 text-blue-600 shadow-2xs">
                   <Mail className="w-6 h-6" />
                 </div>
@@ -174,7 +174,7 @@ export default function ContactPage() {
               </div>
 
               {/* Channel 4: Working Hours */}
-              <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 flex items-start gap-4 shadow-sm hover:border-blue-300 transition">
+              <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-5 sm:p-6 flex items-start gap-4 shadow-sm hover:border-blue-300 transition">
                 <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0 text-blue-600 shadow-2xs">
                   <Clock className="w-6 h-6" />
                 </div>
@@ -340,7 +340,7 @@ export default function ContactPage() {
           {/* 6-Card Regional Grid: 3 cols desktop (lg:grid-cols-3), 2 tablet (md:grid-cols-2), 1 mobile (grid-cols-1) */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {/* Zone 1: Nowshera */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
+            <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-6 sm:p-7 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
               <div className="space-y-3">
                 {/* Standardized Location Pin Marker */}
                 <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mx-auto shadow-2xs">
@@ -360,7 +360,7 @@ export default function ContactPage() {
             </div>
 
             {/* Zone 2: Risalpur */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
+            <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-6 sm:p-7 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
               <div className="space-y-3">
                 {/* Standardized Location Pin Marker */}
                 <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mx-auto shadow-2xs">
@@ -379,7 +379,7 @@ export default function ContactPage() {
             </div>
 
             {/* Zone 3: Mardan */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
+            <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-6 sm:p-7 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
               <div className="space-y-3">
                 {/* Standardized Location Pin Marker */}
                 <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mx-auto shadow-2xs">
@@ -398,7 +398,7 @@ export default function ContactPage() {
             </div>
 
             {/* Zone 4: Peshawar */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
+            <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-6 sm:p-7 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
               <div className="space-y-3">
                 {/* Standardized Location Pin Marker */}
                 <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mx-auto shadow-2xs">
@@ -417,7 +417,7 @@ export default function ContactPage() {
             </div>
 
             {/* Zone 5: Charsadda */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
+            <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-6 sm:p-7 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
               <div className="space-y-3">
                 {/* Standardized Location Pin Marker */}
                 <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mx-auto shadow-2xs">
@@ -436,7 +436,7 @@ export default function ContactPage() {
             </div>
 
             {/* Zone 6: Swabi */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
+            <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-6 sm:p-7 space-y-3.5 shadow-sm hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
               <div className="space-y-3">
                 {/* Standardized Location Pin Marker */}
                 <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mx-auto shadow-2xs">

@@ -220,7 +220,6 @@ export default async function AdminProductsPage({
     updateTag("public-products");
     revalidatePath("/admin/products");
     revalidatePath("/admin");
-    revalidatePath("/products");
   }
 
   // 2. Full Quick Update: Title, Subtitle, Description, Variants, Tag, Price & Status
@@ -272,7 +271,6 @@ export default async function AdminProductsPage({
     revalidatePath("/admin/products");
     revalidatePath("/admin");
     revalidatePath("/admin/price-history");
-    revalidatePath("/products");
   }
 
   // 3. Upload Image for Existing Product
@@ -319,7 +317,6 @@ export default async function AdminProductsPage({
 
     updateTag("public-products");
     revalidatePath("/admin/products");
-    revalidatePath("/products");
   }
 
   // 4. Delete Product (preserves price_history via ON DELETE SET NULL)
@@ -373,7 +370,6 @@ export default async function AdminProductsPage({
     revalidatePath("/admin/packages");
     revalidatePath("/admin/price-history");
     revalidatePath("/admin");
-    revalidatePath("/products");
     redirect(`/admin/products?success=${encodeURIComponent("Product deleted successfully. Price history records were preserved.")}`);
   }
 

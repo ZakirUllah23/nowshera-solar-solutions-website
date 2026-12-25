@@ -102,6 +102,25 @@ export default async function PublicPackagesPage() {
   const productMap = new Map(productsData.map((p) => [p.id, p]));
   const promoMap = new Map(promoEntries);
 
+  const calculatorPackages = packages.map((pkg) => ({
+    package_id: pkg.package_id,
+    name: pkg.name,
+    slug: pkg.slug,
+    capacity_kw: Number(pkg.capacity_kw),
+    description: pkg.description,
+    final_selling_price: Number(pkg.final_selling_price),
+    inventory_status: pkg.inventory_status,
+    is_featured: pkg.is_featured,
+    promo: promoMap.get(pkg.package_id) ?? null,
+    items: (packageItemsData ?? [])
+      .filter((item) => item.package_id === pkg.package_id)
+      .map((item) => ({
+        id: item.id,
+        quantity: item.quantity,
+        product_name: productMap.get(item.product_id)?.name ?? null,
+      })),
+  }));
+
   return (
     <PublicShell>
       {/* -------------------------------------------------------------------
@@ -193,9 +212,9 @@ export default async function PublicPackagesPage() {
       {/* -------------------------------------------------------------------
           3. INTERACTIVE SOLAR LOAD CALCULATOR (Dedicated Separated Section)
       ------------------------------------------------------------------- */}
-      <section className="bg-white py-12 sm:py-16 md:py-20 text-slate-900 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-          <SolarLoadCalculator />
+      <section className="bg-white py-6 sm:py-8 md:py-10 text-slate-900 border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SolarLoadCalculator packages={calculatorPackages} />
         </div>
       </section>
 
@@ -219,6 +238,20 @@ export default async function PublicPackagesPage() {
           {/* Clean Vertical Stacked Cards: 3 cards desktop (lg:grid-cols-3), 2 tablet (md:grid-cols-2), 1 mobile (grid-cols-1) */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {VERTICAL_COMPARISON_CARDS.map((card) => {
+              const cardKw = parseFloat(card.capacity);
+              const matchingPkg = calculatorPackages.find(
+                (p) => Math.abs(p.capacity_kw - cardKw) < 0.35
+              );
+              const hasPromo = Boolean(
+                matchingPkg?.promo?.offer_id &&
+                  Number(matchingPkg.promo.discount_amount) > 0
+              );
+              const displayPrice = matchingPkg
+                ? hasPromo
+                  ? matchingPkg.promo!.promotional_price
+                  : matchingPkg.final_selling_price
+                : null;
+
               const waCardMsg = `Hello Nowshera Solar Solutions, I would like to inquire about your ${card.capacity} (${card.role}) package generating ${card.generation}. Please share current hardware prices and survey availability.`;
               const waCardUrl = `https://wa.me/923195092003?text=${encodeURIComponent(
                 waCardMsg
@@ -227,20 +260,42 @@ export default async function PublicPackagesPage() {
               return (
                 <div
                   key={card.capacity}
-                  className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between shadow-sm hover:border-blue-400 hover:shadow-md transition-all duration-200 space-y-5"
+                  className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-6 flex flex-col justify-between shadow-sm hover:border-blue-400 hover:shadow-md transition-all duration-200 space-y-5"
                 >
                   <div className="space-y-4">
                     {/* Capacity & Role */}
                     <div className="space-y-1 border-b border-slate-100 pb-3">
-                      <span className="font-mono text-2xl sm:text-3xl font-black text-blue-600 block">
-                        {card.capacity}
-                      </span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-2xl sm:text-3xl font-black text-blue-600 block">
+                          {card.capacity}
+                        </span>
+                        {hasPromo && (
+                          <span className="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
+                            Promo Active
+                          </span>
+                        )}
+                      </div>
                       <h4 className="text-sm font-bold text-slate-900">
                         {card.role}
                       </h4>
                       <p className="text-[11px] text-slate-500 font-medium">
                         Best For: {card.bestFor}
                       </p>
+                      {displayPrice !== null && (
+                        <div className="pt-1 flex items-baseline gap-2">
+                          <span className="font-mono text-sm font-black text-slate-900">
+                            PKR {Number(displayPrice).toLocaleString("en-PK")}
+                          </span>
+                          {hasPromo && matchingPkg?.promo && (
+                            <span className="font-mono text-[11px] text-slate-400 line-through">
+                              PKR{" "}
+                              {Number(
+                                matchingPkg.promo.regular_selling_price
+                              ).toLocaleString("en-PK")}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     {/* Monthly Yield Highlight */}

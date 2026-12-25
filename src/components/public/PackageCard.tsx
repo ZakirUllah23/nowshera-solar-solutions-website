@@ -117,7 +117,7 @@ export default function PackageCard({ pkg, promo, items = [] }: PackageCardProps
   const waUrl = `https://wa.me/923195092003?text=${encodeURIComponent(waMessage)}`;
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col justify-between shadow-sm hover:border-blue-400 hover:shadow-md transition-all duration-200">
+    <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl overflow-hidden flex flex-col justify-between shadow-sm hover:border-blue-400 hover:shadow-md transition-all duration-200">
       <div>
         {/* Optional Package Image */}
         {pkg.featured_image_url && (
