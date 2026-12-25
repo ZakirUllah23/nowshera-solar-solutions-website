@@ -30,6 +30,11 @@ const HERO_SLIDES: Slide[] = [
     imageUrl: SITE_IMAGES.heroes.home[2],
     alt: "High-voltage hybrid inverters and lithium battery bank storage",
   },
+  {
+    id: 4,
+    imageUrl: SITE_IMAGES.heroes.home[3],
+    alt: "Turnkey solar power system installation in Khyber Pakhtunkhwa",
+  },
 ];
 
 const TYPEWRITER_PHRASES = [
@@ -98,6 +103,7 @@ export function HeroCarouselWithTypewriter() {
             src={slide.imageUrl}
             alt={slide.alt}
             fill
+            unoptimized
             priority={index === 0}
             sizes="100vw"
             className="object-cover object-center brightness-[0.88] contrast-[1.05]"
