@@ -63,7 +63,7 @@ export default function PublicShell({ children }: PublicShellProps) {
   ];
 
   const whatsappUrl =
-    "https://wa.me/923195092003?text=Hello%20Nowshera%20Solar%20Solutions,%20I%20would%20like%20to%20inquire%20about%20your%20solar%20hardware%20and%20turnkey%20packages.";
+    "https://wa.me/923195092003?text=Hello%20Nowshera%20Solar%20Solution,%20I%20would%20like%20to%20inquire%20about%20your%20solar%20hardware%20and%20turnkey%20packages.";
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900 font-sans">
@@ -80,13 +80,13 @@ export default function PublicShell({ children }: PublicShellProps) {
               <Link href="/" className="flex items-center gap-2.5 group">
                 <Image
                   src={SITE_IMAGES.logo}
-                  alt="Nowshera Solar Solutions Logo"
+                  alt="Nowshera Solar Solution Logo"
                   width={70}
                   height={60}
                   className="w-[70px] h-[60px] rounded-lg object-contain shrink-0"
                 />
                 <span className="text-sm sm:text-base font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition truncate">
-                  Nowshera Solar Solutions
+                  Nowshera Solar Solution
                 </span>
               </Link>
             </div>
@@ -171,13 +171,13 @@ export default function PublicShell({ children }: PublicShellProps) {
               <Link href="/" className="flex items-center gap-2.5">
                 <Image
                   src={SITE_IMAGES.logo}
-                  alt="Nowshera Solar Solutions Logo"
+                  alt="Nowshera Solar Solution Logo"
                   width={60}
                   height={56}
                   className="w-[58px] h-14 rounded-lg object-contain shrink-0"
                 />
                 <span className="text-base font-bold text-white tracking-tight">
-                  Nowshera Solar Solutions
+                  Nowshera Solar Solution
                 </span>
               </Link>
 
@@ -258,7 +258,7 @@ export default function PublicShell({ children }: PublicShellProps) {
                   href="https://maps.app.goo.gl/1CHeqzeQoTATeWPS7"
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="View Nowshera Solar Solutions on Google Maps"
+                  aria-label="View Nowshera Solar Solution on Google Maps"
                   title="Google Maps Location"
                   className="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700/80 text-slate-400 hover:text-white hover:bg-blue-600 hover:border-blue-500 flex items-center justify-center transition-all hover:scale-105 active:scale-95"
                 >
@@ -364,10 +364,10 @@ export default function PublicShell({ children }: PublicShellProps) {
                 <div className="flex items-center gap-2">
                   <Mail className="w-4 h-4 text-slate-400 shrink-0" />
                   <a
-                    href="mailto:info@nowsherasolar.com"
+                    href="mailto:nowsherasolarsolution@gmail.com"
                     className="hover:text-white transition font-mono"
                   >
-                    info@nowsherasolar.com
+                    nowsherasolarsolution@gmail.com
                   </a>
                 </div>
                 <div className="flex items-center gap-2">
@@ -382,7 +382,7 @@ export default function PublicShell({ children }: PublicShellProps) {
 
           {/* Centered Copyright Only */}
           <div className="mt-8 pt-6 border-t border-slate-800 text-center text-xs text-slate-400 font-mono">
-            <p>&copy; 2026 <Link href="/login">Nowshera Solar Solutions</Link>. All Rights Reserved.</p>
+            <p>&copy; 2026 <Link href="/login">Nowshera Solar Solution</Link>. All Rights Reserved.</p>
           </div>
         </div>
       </footer>

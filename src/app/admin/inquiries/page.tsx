@@ -286,7 +286,7 @@ export default async function AdminInquiriesPage(props: PageProps) {
                       inq.products?.name ?? inq.packages?.name ?? null;
 
                     const whatsappMessage = encodeURIComponent(
-                      `Hello ${inq.customer_name}, thank you for contacting Nowshera Solar Solutions regarding ${
+                      `Hello ${inq.customer_name}, thank you for contacting Nowshera Solar Solution regarding ${
                         inquiredItem ?? "our solar solutions"
                       }. We received your inquiry: "${inq.message}". How can we assist you today?`
                     );
@@ -353,7 +353,7 @@ export default async function AdminInquiriesPage(props: PageProps) {
                 inq.products?.name ?? inq.packages?.name ?? null;
 
               const whatsappMessage = encodeURIComponent(
-                `Hello ${inq.customer_name}, thank you for contacting Nowshera Solar Solutions regarding ${
+                `Hello ${inq.customer_name}, thank you for contacting Nowshera Solar Solution regarding ${
                   inquiredItem ?? "our solar solutions"
                 }. We received your inquiry: "${inq.message}". How can we assist you today?`
               );

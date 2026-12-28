@@ -198,7 +198,7 @@ export default async function PublicOffersPage() {
               </div>
               <div className="pt-2">
                 <a
-                  href="https://wa.me/923195092003?text=Hello%20Nowshera%20Solar%20Solutions,%20I%20am%20inquiring%20about%20upcoming%20promotional%20deals%20and%20pallet%20wholesale%20rates."
+                  href="https://wa.me/923195092003?text=Hello%20Nowshera%20Solar%20Solution,%20I%20am%20inquiring%20about%20upcoming%20promotional%20deals%20and%20pallet%20wholesale%20rates."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#25D366] hover:bg-[#20ba59] text-white font-bold rounded-lg text-xs sm:text-sm transition shadow-xs"
@@ -367,7 +367,7 @@ export default async function PublicOffersPage() {
                     `• ${item.name} (${item.sku}) — ${formatPrice(item.promoPrice)}`
                 );
 
-                const waMessage = `Hello Nowshera Solar Solutions,\n\nI want to claim the promotional deal: "${offer.title}" (${discountBadgeText}).\n\nIncluded Hardware Bundle:\n${itemsSummaryList.join(
+                const waMessage = `Hello Nowshera Solar Solution,\n\nI want to claim the promotional deal: "${offer.title}" (${discountBadgeText}).\n\nIncluded Hardware Bundle:\n${itemsSummaryList.join(
                   "\n"
                 )}\n\nPlease confirm stock availability at Nowshera Warehouse and issue official quotation.`;
 

@@ -113,7 +113,7 @@ export default function PackageCard({ pkg, promo, items = [] }: PackageCardProps
     ? pkg.name.trim()
     : simplifyPackageTitle(pkg.name, pkg.capacity_kw);
 
-  const waMessage = `Hello Nowshera Solar Solutions, I am interested in booking the ${displayTitle} (${pkg.capacity_kw}kW System) listed at PKR ${effectivePrice.toLocaleString()}. Please provide turnkey installation schedule and site survey details.`;
+  const waMessage = `Hello Nowshera Solar Solution, I am interested in booking the ${displayTitle} (${pkg.capacity_kw}kW System) listed at PKR ${effectivePrice.toLocaleString()}. Please provide turnkey installation schedule and site survey details.`;
   const waUrl = `https://wa.me/923195092003?text=${encodeURIComponent(waMessage)}`;
 
   return (

@@ -162,7 +162,7 @@ export default function ProductCard({
   const priceLabel = hasDiscount
     ? `PKR ${discountedPrice.toLocaleString()} (Promotional Offer: ${activeOffer?.title})`
     : `PKR ${regularPrice.toLocaleString()}`;
-  const waMessage = `Hello Nowshera Solar Solutions, I would like to inquire about ${shortTitle} (${prod.name}, SKU: ${prod.sku}) listed at ${priceLabel}. Please confirm wholesale availability and today's dispatch rates.`;
+  const waMessage = `Hello Nowshera Solar Solution, I would like to inquire about ${shortTitle} (${prod.name}, SKU: ${prod.sku}) listed at ${priceLabel}. Please confirm wholesale availability and today's dispatch rates.`;
   const waUrl = `https://wa.me/923195092003?text=${encodeURIComponent(waMessage)}`;
 
   return (

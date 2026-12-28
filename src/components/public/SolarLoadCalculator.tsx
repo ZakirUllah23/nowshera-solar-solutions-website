@@ -428,7 +428,7 @@ export default function SolarLoadCalculator({
     const categoryTitle =
       activeTab.charAt(0).toUpperCase() + activeTab.slice(1);
 
-    const message = `Hello Nowshera Solar Solutions, I used your ${categoryTitle} Solar Load Calculator:
+    const message = `Hello Nowshera Solar Solution, I used your ${categoryTitle} Solar Load Calculator:
 
 My Running ${categoryTitle} Appliances:
 ${breakdown || "• Basic Electrical Load"}

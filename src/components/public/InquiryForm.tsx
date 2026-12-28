@@ -47,7 +47,7 @@ export default function InquiryForm() {
         <div className="p-4 bg-slate-50 border border-slate-200 rounded-md text-xs font-mono text-slate-600 space-y-1">
           <div className="flex items-center gap-1.5 text-slate-900 font-bold">
             <Building className="w-3.5 h-3.5 text-blue-600" />
-            <span>Nowshera Solar Solutions — Desk Reference</span>
+            <span>Nowshera Solar Solution — Desk Reference</span>
           </div>
           <p>Location: Main GT Road, Nowshera Cantt, Khyber Pakhtunkhwa</p>
           <p>Priority: Commercial / Residential Site Survey</p>

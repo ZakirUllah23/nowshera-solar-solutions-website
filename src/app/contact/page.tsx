@@ -12,9 +12,9 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Contact Us | Nowshera Solar Solutions — Wholesale Showroom & Engineering Desk",
+  title: "Contact Us | Nowshera Solar Solution — Wholesale Showroom & Engineering Desk",
   description:
-    "Contact Nowshera Solar Solutions on GT Road, Nowshera. Call our wholesale hotline, visit our showroom, or submit a site survey request for commercial or residential solar installations across KPK.",
+    "Contact Nowshera Solar Solution on GT Road, Nowshera. Call our wholesale hotline, visit our showroom, or submit a site survey request for commercial or residential solar installations across KPK.",
 };
 
 export default function ContactPage() {
@@ -101,7 +101,7 @@ export default function ContactPage() {
                       href="https://maps.app.goo.gl/1CHeqzeQoTATeWPS7"
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label="Get directions to Nowshera Solar Solutions on Google Maps"
+                      aria-label="Get directions to Nowshera Solar Solution on Google Maps"
                       className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition shadow-2xs"
                     >
                       <MapPin className="w-3.5 h-3.5 shrink-0" />
@@ -200,13 +200,13 @@ export default function ContactPage() {
               <div className="px-4 py-3 bg-white border-b border-slate-200 flex items-center justify-between text-xs font-mono">
                 <div className="flex items-center gap-2 text-slate-800 font-bold truncate">
                   <MapPin className="w-4 h-4 text-blue-600 shrink-0" />
-                  <span className="truncate">Nowshera Solar Solutions — 2X4C+46 Nowshera, Pakistan</span>
+                  <span className="truncate">Nowshera Solar Solution — 2X4C+46 Nowshera, Pakistan</span>
                 </div>
                 <a
                   href="https://maps.app.goo.gl/1CHeqzeQoTATeWPS7"
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="View Nowshera Solar Solutions location on Google Maps"
+                  aria-label="View Nowshera Solar Solution location on Google Maps"
                   className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 shrink-0 transition"
                 >
                   View on Google Maps →
@@ -214,7 +214,7 @@ export default function ContactPage() {
               </div>
               <div className="flex-1 w-full relative min-h-[320px]">
                 <iframe
-                  title="Nowshera Solar Solutions — 2X4C+46 Nowshera, Pakistan"
+                  title="Nowshera Solar Solution — 2X4C+46 Nowshera, Pakistan"
                   src="https://www.google.com/maps?q=34.0052703,71.9705971&z=17&output=embed"
                   width="100%"
                   height="100%"

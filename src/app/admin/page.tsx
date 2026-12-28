@@ -61,7 +61,7 @@ export default async function AdminDashboardPage() {
           </h1>
           <p className="text-sm text-slate-600 mt-1">
             Welcome back, {profile.full_name}. Here is what is happening across
-            Nowshera Solar Solutions today.
+            Nowshera Solar Solution today.
           </p>
         </div>
 

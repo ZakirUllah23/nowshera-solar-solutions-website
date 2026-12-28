@@ -49,7 +49,7 @@ function LoginForm() {
           <Sun className="w-6 h-6 text-amber-400" />
         </div>
         <h1 className="text-2xl font-bold text-white">
-          Nowshera Solar Solutions
+          Nowshera Solar Solution
         </h1>
         <p className="text-sm text-slate-400 mt-1">
           Owner & Employee Administration Portal

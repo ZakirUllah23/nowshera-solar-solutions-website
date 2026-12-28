@@ -807,10 +807,10 @@ export default async function AdminProductsPage({
 
                 {/* Image Upload & Delete */}
                 {canEdit && (
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full lg:w-auto">
                     <form
                       action={uploadProductImage}
-                      className="flex items-center gap-2"
+                      className="flex flex-wrap items-center gap-2 w-full sm:w-auto"
                     >
                       <input type="hidden" name="product_id" value={prod.id} />
                       <input
@@ -823,7 +823,7 @@ export default async function AdminProductsPage({
                         name="image"
                         required
                         accept="image/jpeg,image/png,image/webp,image/avif"
-                        className="text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-blue-50 file:text-blue-700 file:text-xs hover:file:bg-blue-100"
+                        className="w-full sm:w-auto max-w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-blue-50 file:text-blue-700 file:text-xs hover:file:bg-blue-100"
                       />
                       <button
                         type="submit"

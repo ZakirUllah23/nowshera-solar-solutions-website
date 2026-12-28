@@ -52,7 +52,7 @@ export default function OfferCard({ offer, displayItems = [] }: OfferCardProps) 
       })`
   );
 
-  const waMessage = `Hello Nowshera Solar Solutions,\n\nI want to claim the promotional deal: "${offer.title}" (${discountBadgeText}).\n\nIncluded Hardware Bundle:\n${itemsSummaryList.join(
+  const waMessage = `Hello Nowshera Solar Solution,\n\nI want to claim the promotional deal: "${offer.title}" (${discountBadgeText}).\n\nIncluded Hardware Bundle:\n${itemsSummaryList.join(
     "\n"
   )}\n\nPlease confirm stock availability at Nowshera Warehouse and issue official quotation.`;
 

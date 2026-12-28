@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { SITE_IMAGES } from "@/config/siteImages";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { UserRole } from "@/types/database.types";
@@ -107,8 +108,12 @@ export function AdminShell({
           </button>
 
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
-              <Sun className="w-4 h-4 text-blue-600" />
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 overflow-hidden">
+              <img
+                src={SITE_IMAGES.logo}
+                alt="Nowshera Solar Solution Logo"
+                className="w-full h-full object-cover"
+              />
             </div>
             <div>
               <h2 className="text-xs font-bold text-slate-900 tracking-tight">
@@ -144,8 +149,12 @@ export function AdminShell({
           {/* Drawer Header */}
           <div className="p-5 border-b border-slate-200 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
-                <Sun className="w-5 h-5 text-blue-600" />
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
+                <img
+                  src={SITE_IMAGES.logo}
+                  alt="Nowshera Solar Solution Logo"
+                  className="w-full h-full object-cover"
+                />
               </div>
               <div>
                 <h2 className="text-sm font-bold text-slate-900">Nowshera Solar</h2>
@@ -239,8 +248,12 @@ export function AdminShell({
           <div className="p-4 border-b border-slate-200 flex items-center justify-between gap-2">
             {!isCollapsed ? (
               <div className="flex items-center gap-3 overflow-hidden">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
-                  <Sun className="w-5 h-5 text-blue-600" />
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
+                  <img
+                    src={SITE_IMAGES.logo}
+                    alt="Nowshera Solar Solution Logo"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
                 <div className="overflow-hidden">
                   <h2 className="text-sm font-bold text-slate-900 truncate tracking-tight">
@@ -254,10 +267,14 @@ export function AdminShell({
             ) : (
               <div className="w-full flex justify-center">
                 <div
-                  title="Nowshera Solar Admin Portal"
-                  className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0"
+                  title="Nowshera Solar Solution Admin Portal"
+                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden"
                 >
-                  <Sun className="w-5 h-5 text-blue-600" />
+                  <img
+                    src={SITE_IMAGES.logo}
+                    alt="Nowshera Solar Solution Logo"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
               </div>
             )}

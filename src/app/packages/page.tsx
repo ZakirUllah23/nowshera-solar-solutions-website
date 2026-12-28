@@ -252,7 +252,7 @@ export default async function PublicPackagesPage() {
                   : matchingPkg.final_selling_price
                 : null;
 
-              const waCardMsg = `Hello Nowshera Solar Solutions, I would like to inquire about your ${card.capacity} (${card.role}) package generating ${card.generation}. Please share current hardware prices and survey availability.`;
+              const waCardMsg = `Hello Nowshera Solar Solution, I would like to inquire about your ${card.capacity} (${card.role}) package generating ${card.generation}. Please share current hardware prices and survey availability.`;
               const waCardUrl = `https://wa.me/923195092003?text=${encodeURIComponent(
                 waCardMsg
               )}`;

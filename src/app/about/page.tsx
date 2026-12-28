@@ -21,9 +21,9 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "About Us | Nowshera Solar Solutions — Tier-1 Wholesale Distributor & EPC",
+  title: "About Us | Nowshera Solar Solution — Tier-1 Wholesale Distributor & EPC",
   description:
-    "Learn about Nowshera Solar Solutions, Managing Director M Raheel Khan, our certified electrical engineering team, local diagnostic repair workshop, and direct wholesale solar distribution across Khyber Pakhtunkhwa.",
+    "Learn about Nowshera Solar Solution, Managing Director M Raheel Khan, our certified electrical engineering team, local diagnostic repair workshop, and direct wholesale solar distribution across Khyber Pakhtunkhwa.",
 };
 
 export default function AboutPage() {
@@ -256,7 +256,7 @@ export default function AboutPage() {
                 {/* Concise 2-Sentence Executive Summary */}
                 <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-normal">
                   With an advanced background in computer science and commercial power systems,
-                  M Raheel Khan founded Nowshera Solar Solutions with a singular objective: to
+                  M Raheel Khan founded Nowshera Solar Solution with a singular objective: to
                   replace speculative retail markups with transparent, data-driven wholesale
                   distribution and precision engineering. Under his technical leadership, the company
                   has established direct Tier-1 factory supply agreements with global manufacturers,
@@ -446,7 +446,7 @@ export default function AboutPage() {
               Dedicated In-House Testing &amp; Repair Workshop
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
-              Unlike retail middlemen who ship faulty equipment abroad for months, Nowshera Solar Solutions
+              Unlike retail middlemen who ship faulty equipment abroad for months, Nowshera Solar Solution
               maintains a fully equipped electronics repair bench right here on GT Road.
             </p>
           </div>
@@ -630,7 +630,7 @@ export default function AboutPage() {
           <div className="bg-slate-950 text-white border border-slate-800 rounded-xl p-6 sm:p-8 lg:p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
             <div className="space-y-2 text-center md:text-left">
               <span className="text-xs font-mono text-blue-400 font-bold uppercase tracking-wider block">
-                Partner with Nowshera Solar Solutions
+                Partner with Nowshera Solar Solution
               </span>
               <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white">
                 Ready to engineer your residential or commercial solar project?
@@ -648,7 +648,7 @@ export default function AboutPage() {
                 Browse Turnkey Packages
               </Link>
               <a
-                href="https://wa.me/923195092003?text=Hello%20Nowshera%20Solar%20Solutions,%20I%20would%20like%20to%20consult%20with%20your%20engineering%20team%20regarding%20a%20solar%20system%20installation."
+                href="https://wa.me/923195092003?text=Hello%20Nowshera%20Solar%20Solution,%20I%20would%20like%20to%20consult%20with%20your%20engineering%20team%20regarding%20a%20solar%20system%20installation."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm rounded-lg transition flex items-center gap-2 shadow-xs hover:shadow-sm active:scale-95"

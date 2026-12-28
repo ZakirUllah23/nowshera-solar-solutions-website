@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Nowshera Solar Solutions | Tier-1 Wholesale & EPC",
+  title: "Nowshera Solar Solution | Tier-1 Wholesale & EPC",
   description: "Direct wholesale solar distributor & EPC firm in Nowshera, KPK.",
   icons: {
     icon: SITE_IMAGES.logo,
