@@ -140,7 +140,7 @@ export default async function PublicOffersPage() {
       {/* -------------------------------------------------------------------
           1. HERO SECTION (Clear & Natural Lighting, Subtle Contrast Layer)
       ------------------------------------------------------------------- */}
-      <section className="relative h-[280px] sm:h-[340px] md:h-[380px] flex items-center justify-center overflow-hidden bg-slate-900">
+      <section className="relative w-full min-h-[360px] sm:aspect-[16/9] sm:max-h-[650px] flex items-center justify-center overflow-hidden bg-slate-900">
         <Image
           src={SITE_IMAGES.heroes.offers}
           alt="Solar Hardware Distribution Warehouse"

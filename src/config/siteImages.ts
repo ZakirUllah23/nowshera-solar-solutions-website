@@ -13,8 +13,8 @@ export const SITE_IMAGES = {
   heroes: {
     home: [
       "/images/home/Home-page-hero.webp",
-      "/images/home/showcase-2.jpg",
-      "/images/home/showcase-3.jpg",
+      "/images/home/showcase-2.webp",
+      "/images/home/showcase-3.webp",
       "/images/home/showcase-4.jpg",
     ],
     products: "/images/heroes/Products-page-hero.webp",

@@ -126,7 +126,7 @@ export default async function PublicPackagesPage() {
       {/* -------------------------------------------------------------------
           1. HERO SECTION (High-Res Solar Array Image, Clean Title & Subtext, No Badges)
       ------------------------------------------------------------------- */}
-      <section className="relative h-[280px] sm:h-[340px] md:h-[380px] flex items-center justify-center overflow-hidden bg-slate-900">
+      <section className="relative w-full min-h-[360px] sm:aspect-[16/9] sm:max-h-[650px] flex items-center justify-center overflow-hidden bg-slate-900">
         <Image
           src={SITE_IMAGES.heroes.packages}
           alt="Photovoltaic solar panels and clean commercial rooftop arrays"

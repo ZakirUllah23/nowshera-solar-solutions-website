@@ -32,7 +32,7 @@ export default function AboutPage() {
       {/* -------------------------------------------------------------------
           1. HERO SECTION (Natural Lighting, Clean Title & Subtext, Animated Counters)
       ------------------------------------------------------------------- */}
-      <section className="relative bg-slate-900 text-white border-b border-slate-800 overflow-hidden py-16 sm:py-20 md:py-24">
+      <section className="relative w-full bg-slate-900 text-white border-b border-slate-800 overflow-hidden min-h-[360px] sm:aspect-[16/9] sm:max-h-[650px] flex items-center py-16 sm:py-20">
         {/* High-Resolution Engineering Background with Natural Lighting */}
         <Image
           src={SITE_IMAGES.heroes.about}

@@ -23,7 +23,7 @@ export default function ContactPage() {
       {/* -------------------------------------------------------------------
           1. HERO SECTION (High-Res Solar Panel Array Image, Natural Lighting)
       ------------------------------------------------------------------- */}
-      <section className="relative bg-slate-900 text-white border-b border-slate-800 overflow-hidden py-16 sm:py-20 md:py-24">
+      <section className="relative w-full bg-slate-900 text-white border-b border-slate-800 overflow-hidden min-h-[360px] sm:aspect-[16/9] sm:max-h-[650px] flex items-center py-16 sm:py-20">
         {/* Exact same high-resolution solar system & panel array image as Packages/Offers */}
         <Image
           src={SITE_IMAGES.heroes.contact}
@@ -31,7 +31,7 @@ export default function ContactPage() {
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center"
+          className="object-cover object-top"
           unoptimized
         />
         {/* Left-only gradient overlay so text is readable while the right side stays bright */}
@@ -154,17 +154,17 @@ export default function ContactPage() {
                   </span>
                   <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs sm:text-sm font-mono text-slate-800 font-medium">
                     <a
-                      href="mailto:sales@nowshearsolar.com"
+                      href="mailto:nowsherasolarsolution@gmail.com"
                       className="hover:text-blue-600 transition"
                     >
-                      sales@nowshearsolar.com
+                      nowsherasolarsolution@gmail.com
                     </a>
                     <span className="text-slate-300">|</span>
                     <a
-                      href="mailto:info@nowshearsolar.com"
+                      href="mailto:raheelsubhan427@gmail.com"
                       className="hover:text-blue-600 transition"
                     >
-                      info@nowshearsolar.com
+                      raheelsubhan427@gmail.com
                     </a>
                   </div>
                   <p className="text-xs text-slate-500">

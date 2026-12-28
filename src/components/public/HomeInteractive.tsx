@@ -90,32 +90,34 @@ export function HeroCarouselWithTypewriter() {
   }, [text, isDeleting, phraseIndex]);
 
   return (
-    <section className="relative min-h-[520px] sm:min-h-[580px] lg:min-h-[660px] flex items-center justify-center overflow-hidden bg-slate-900">
-      {/* Background Images Crossfade - High Visibility & Brightness */}
-      {HERO_SLIDES.map((slide, index) => (
-        <div
-          key={slide.id}
-          className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-            index === currentSlide ? "opacity-100" : "opacity-0"
-          }`}
-        >
-          <Image
-            src={slide.imageUrl}
-            alt={slide.alt}
-            fill
-            unoptimized
-            priority={index === 0}
-            sizes="100vw"
-            className="object-cover object-center brightness-[0.88] contrast-[1.05]"
-          />
-        </div>
-      ))}
+    <section className="relative sm:min-h-[580px] lg:min-h-[660px] flex flex-col sm:flex-row sm:items-center sm:justify-center overflow-hidden bg-slate-900">
+      {/* Background Images Crossfade: stacked above text on mobile, full-bleed background on sm+ */}
+      <div className="relative w-full aspect-[16/9] sm:aspect-auto sm:absolute sm:inset-0 shrink-0 overflow-hidden">
+        {HERO_SLIDES.map((slide, index) => (
+          <div
+            key={slide.id}
+            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+              index === currentSlide ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            <Image
+              src={slide.imageUrl}
+              alt={slide.alt}
+              fill
+              unoptimized
+              priority={index === 0}
+              sizes="100vw"
+              className="object-cover object-center sm:brightness-[0.88] sm:contrast-[1.05]"
+            />
+          </div>
+        ))}
+      </div>
 
-      {/* Lighter Clean Navy Blue Overlay (Bright & Clear) */}
-      <div className="absolute inset-0 bg-slate-950/40 z-10" />
+      {/* Left-to-right gradient overlay (desktop/tablet only): stronger on left, fading to right */}
+      <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-950/45 to-transparent z-10" />
 
-      {/* Content Container (Mobile-First padding & typography) */}
-      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-14 sm:py-20 lg:py-24">
+      {/* Content Container (Below image on mobile, overlaid on sm+) */}
+      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-8 sm:py-20 lg:py-24">
         <div className="max-w-3xl space-y-5 sm:space-y-6">
           {/* Headline Line 1 + Dynamic Typewriter Line 2 */}
           <div className="space-y-1">
