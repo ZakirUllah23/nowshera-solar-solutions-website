@@ -81,9 +81,9 @@ export default function PublicShell({ children }: PublicShellProps) {
                 <Image
                   src={SITE_IMAGES.logo}
                   alt="Nowshera Solar Solution Logo"
-                  width={70}
-                  height={60}
-                  className="w-[70px] h-[60px] rounded-lg object-contain shrink-0"
+                  width={62}
+                  height={56}
+                  className="h-12 w-auto rounded-lg object-contain shrink-0"
                 />
                 <span className="text-sm sm:text-base font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition truncate">
                   Nowshera Solar Solution
